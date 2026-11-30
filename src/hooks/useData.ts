@@ -159,6 +159,18 @@ export const vaultTarget = (costs: VaultCost[], s: VaultSettings, notes: MoveNot
   return rent * (s.depositMultiplier ?? 1) + rent + linkCosts(costs.filter((c) => !isAutoName(c.name)), notes).filter((c) => !c.bought).reduce((a, c) => a + c.amount, 0)
 }
 
+/** Meses guardando `save` (a partir deste mês) até cobrir a meta, partindo do saldo do início do mês. */
+/** Teto da parcela: a Gabi não consegue guardar mais que R$ 1.000 por mês. */
+export const SAVE_CAP = 1000
+/** Sugestão do mova: 20% da renda (salário + VA), arredondado de 50 em 50, entre R$ 100 e R$ 1.000. */
+export const suggestedSave = (income: number) => Math.min(SAVE_CAP, Math.max(100, Math.round((income * 0.2) / 50) * 50))
+export const monthsToSave = (target: number, startBalance: number, save: number) => Math.max(1, Math.ceil(Math.max(0, target - startBalance) / save))
+/** Data de saída: o 1º dia do mês seguinte ao último mês guardando (ex.: guardar nov–jan → sai em 01/fev). */
+export const moveDateAfter = (months: number, now = new Date()) => {
+  const d = new Date(now.getFullYear(), now.getMonth() + months, 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`
+}
+
 /**
  * Resumo do cofre "Sair de casa": a meta é Caução (aluguel alvo × 1/2/3) + Primeiro aluguel (AUTO)
  * + os outros custos da mudança; o saldo vai cobrindo os itens na ordem.
@@ -168,6 +180,7 @@ export function useVault() {
   const costs = useVaultCosts()
   const notes = useMoveNotes()
   const settings = useVaultSettings()
+  const income = useIncome().total
   return useMemo(() => {
     const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt))
     const saved = sorted.reduce((a, e) => a + vaultNet(e), 0)
@@ -208,17 +221,28 @@ export function useVault() {
     const monthsToGoal = remaining <= 0 ? 0 : monthlyAvg > 0 ? Math.ceil(remaining / monthlyAvg) : null
     const forecast = monthsToGoal === null ? null : new Date(now.getFullYear(), now.getMonth() + monthsToGoal, 1)
 
-    // quanto guardar por mês para chegar na data desejada
+    // dois modos: "pelo valor" (ela diz quanto consegue guardar e calculamos quando sai)
+    // ou "pela data" (ela escolhe a data e calculamos quanto guardar)
     let monthsLeft: number | null = null
     let neededPerMonth: number | null = null
-    if (settings.targetDate) {
+    const startBalance = saved - thisMonth
+    // pelo valor (padrão): o que ela escolheu ou a sugestão do mova, sempre até R$ 1.000
+    const suggested = suggestedSave(income)
+    const save = settings.planBy === 'data' && settings.targetDate ? null : Math.min(SAVE_CAP, settings.monthlySave && settings.monthlySave > 0 ? settings.monthlySave : suggested)
+    let targetDate = settings.targetDate
+    if (save) {
+      monthsLeft = monthsToSave(target, startBalance, save)
+      neededPerMonth = save
+      targetDate = moveDateAfter(monthsLeft, now)
+    } else if (settings.targetDate) {
       const [ty, tm] = settings.targetDate.split('-').map(Number)
       // meses para guardar: do mês atual até o mês anterior ao da mudança (ex.: nov→fev = nov, dez, jan)
       monthsLeft = Math.max(1, (ty - now.getFullYear()) * 12 + (tm - 1 - now.getMonth()))
       // parcela do plano: parte do saldo do início deste mês, então não muda a cada depósito do mês
       neededPerMonth = Math.max(0, target - (saved - thisMonth)) / monthsLeft
     }
-    const onTrack = neededPerMonth === null ? null : remaining <= 0 || monthlyAvg >= neededPerMonth
+    // pelo valor: "no ritmo" quando a parcela do mês já foi guardada; pela data: média real × parcela
+    const onTrack = neededPerMonth === null ? null : remaining <= 0 || (save ? thisMonth >= save : monthlyAvg >= neededPerMonth)
 
     // o saldo vai "cobrindo" os custos na ordem da lista
     let left = Math.max(0, saved)
@@ -235,6 +259,9 @@ export function useVault() {
     return {
       entries: sorted, costs: orderedCosts, settings, saved, target, remaining, progress, months, monthlyAvg, thisMonth,
       monthsToGoal, forecast, monthsLeft, neededPerMonth, onTrack, coverage, rent, mult, livingCosts, livingTotal, boughtTotal,
+      mode: save ? ('valor' as const) : ('data' as const), targetDate, startBalance, suggested, isSuggested: !!save && !(settings.monthlySave && settings.monthlySave > 0),
+      /** Simulação: guardando `amount` por mês, em que data sai de casa */
+      dateFor: (amount: number) => (amount > 0 ? moveDateAfter(monthsToSave(target, startBalance, amount), now) : undefined),
     }
-  }, [entries, costs, notes, settings])
+  }, [entries, costs, notes, settings, income])
 }

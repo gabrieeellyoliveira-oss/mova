@@ -73,7 +73,7 @@ export function VaultCard() {
   const inc = useIncome()
   const need = v.neededPerMonth
   const done = v.remaining <= 0 && v.target > 0
-  const status = done ? { label: 'Meta batida', cls: 'bg-salvia' } : v.onTrack === null ? { label: 'Defina a data', cls: 'bg-lavanda-100' } : v.onTrack ? { label: 'No ritmo', cls: 'bg-salvia' } : { label: 'Fora do ritmo', cls: 'bg-[#F6D6DC] text-cereja' }
+  const status = done ? { label: 'Meta batida', cls: 'bg-salvia' } : v.onTrack === null ? { label: 'Quanto guardar?', cls: 'bg-lavanda-100' } : v.onTrack ? { label: v.mode === 'valor' ? 'Parcela ✓' : 'No ritmo', cls: 'bg-salvia' } : v.mode === 'valor' ? { label: 'Guardar este mês', cls: 'bg-lavanda-100' } : { label: 'Fora do ritmo', cls: 'bg-[#F6D6DC] text-cereja' }
   const parcelLeft = need ? Math.max(0, need - Math.max(0, v.thisMonth)) : 0
   const r0 = (n: number) => money(Math.round(n)).replace(',00', '')
   return (
@@ -95,7 +95,7 @@ export function VaultCard() {
         <div className="rounded-2xl border-2 border-ink bg-lavanda-100 px-4 py-3">
           <p className="text-xs text-tinta/60">Guardar por mês</p>
           <p className="font-serif text-xl font-bold">{need !== null ? r0(need) : '—'}</p>
-          <p className="text-xs text-tinta/55">{need !== null && inc.total ? `${Math.round((need / inc.total) * 100)}% de salário + VA` : 'defina a data meta'}</p>
+          <p className="text-xs text-tinta/55">{need !== null && v.targetDate ? `sai em ${new Date(`${v.targetDate}T12:00:00`).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '')} 🔑` : 'quanto consigo guardar?'}{need !== null && inc.total ? ` · ${Math.round((need / inc.total) * 100)}% da renda` : ''}</p>
         </div>
         <div className="rounded-2xl border-2 border-ink bg-salvia/50 px-4 py-3">
           <p className="text-xs text-tinta/60">Neste mês</p>

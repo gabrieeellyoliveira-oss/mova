@@ -102,8 +102,8 @@ export function DocsChecklist() {
 export function MoveTimeline() {
   const v = useVault()
   const tasks = useTasks()
-  const target = v.settings.targetDate
-  if (!target) return <p className="text-sm text-tinta/65">Defina a data meta no Planejamento financeiro para montar a linha do tempo.</p>
+  const target = v.targetDate
+  if (!target) return <p className="text-sm text-tinta/65">Diga quanto consegue guardar por mês (ou escolha a data) no Planejamento financeiro para montar a linha do tempo.</p>
   const t = today()
   const steps = STEPS.map((s) => {
     const raw = addDays(target, -s.before)

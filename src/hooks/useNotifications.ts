@@ -25,10 +25,10 @@ export function useNotifications(now: Date): Notice[] {
     const list: Notice[] = []
     const upcoming = events.filter((e) => e.date === t && !e.allDay && e.time >= hhmm).sort((a, b) => a.time.localeCompare(b.time))
     if (upcoming[0]) list.push({ id: `ev-${upcoming[0].id}`, emoji: '🗓️', title: `Às ${upcoming[0].time}: ${upcoming[0].title}`, text: upcoming.length > 1 ? `e mais ${upcoming.length - 1} hoje` : 'seu próximo compromisso', path: '/agenda' })
-    // ensaio de morar sozinha: a partir do dia do pagamento, guardar o custo de viver fora (moradia + contas)
-    const rehearsalLeft = Math.max(0, vault.livingTotal - Math.max(0, vault.thisMonth))
-    if (vault.remaining > 0 && now.getDate() >= inc.payday && rehearsalLeft > 0)
-      list.push({ id: `ensaio-${t.slice(0, 7)}`, emoji: '🔑', title: `Ensaio do mês: guarde ${money(Math.round(rehearsalLeft))}`, text: 'o custo de morar sozinha vai para o cofre', path: '/sair-de-casa' })
+    // parcela do mês (sugestão do mova ou o valor dela, até R$ 1.000): lembrar a partir do dia do pagamento
+    const parcelLeft = Math.max(0, (vault.neededPerMonth ?? 0) - Math.max(0, vault.thisMonth))
+    if (vault.remaining > 0 && now.getDate() >= inc.payday && parcelLeft > 0)
+      list.push({ id: `parcela-${t.slice(0, 7)}`, emoji: '🔑', title: `Parcela do mês: guarde ${money(Math.round(parcelLeft))}`, text: vault.targetDate ? `para sair de casa em ${new Date(`${vault.targetDate}T12:00:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}` : 'vai para o cofre', path: '/sair-de-casa' })
     else if (vault.remaining > 0 && vault.thisMonth <= 0)
       list.push({ id: `vault-${t.slice(0, 7)}`, emoji: '🪙', title: 'Que tal guardar um pouquinho no cofre?', text: `faltam ${Math.round(100 - vault.progress)}% para sair de casa`, path: '/sair-de-casa' })
     courses.filter((c) => c.active && c.deadline && daysBetween(t, c.deadline) >= 0 && daysBetween(t, c.deadline) <= 10).forEach((c) =>

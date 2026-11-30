@@ -23,7 +23,7 @@ export function useTrail() {
     const planStart = prevKey(now)
     const first = v.entries[0] ? monthKey(v.entries[0].date) : planStart
     const start = first < planStart ? first : planStart
-    const end = v.settings.targetDate ? monthKey(v.settings.targetDate) : null
+    const end = v.targetDate ? monthKey(v.targetDate) : null
     const last = end && end > now ? end : now
     const keys: string[] = []
     for (let k = start; k <= last && keys.length < 60; k = nextKey(k)) keys.push(k)
@@ -42,8 +42,8 @@ export function useTrail() {
       return { key: k, mes: label(k), guardado: k <= now ? Math.round(acc * 100) / 100 : null, trilha }
     })
     const cur = data.find((d) => d.key === now)
-    return { data, cur, end, now, targetDate: v.settings.targetDate }
-  }, [v.entries, v.settings.targetDate, v.target, v.neededPerMonth])
+    return { data, cur, end, now, targetDate: v.targetDate }
+  }, [v.entries, v.targetDate, v.target, v.neededPerMonth])
 }
 
 type Point = { key: string; mes: string; guardado: number | null; trilha: number | null }

@@ -168,6 +168,10 @@ export interface VaultSettings {
   manualTarget: number
   /** Quando quero sair de casa (opcional) */
   targetDate?: ISODate
+  /** Quanto ela consegue guardar por mês; quando existe, a data de saída é calculada a partir dele (modo "pelo valor") */
+  monthlySave?: number
+  /** 'data' = ela escolheu a data à mão; sem isso, o plano é pelo valor (sugestão do mova ou `monthlySave`) */
+  planBy?: 'valor' | 'data'
   /** Aluguel alvo da casa nova, com condomínio — alimenta Caução e Primeiro aluguel */
   targetRent?: number
   /** Caução = aluguel × 1, 2 ou 3 */
