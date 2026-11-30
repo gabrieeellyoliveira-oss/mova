@@ -11,6 +11,8 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@capacitor/core": "8.6.2",
+    "@capacitor/ios": "8.6.2",
     "@fontsource-variable/figtree": "^5.3.0",
     "@fontsource-variable/fraunces": "^5.3.0",
     "@supabase/supabase-js": "^2.118.0",
@@ -23,6 +25,7 @@
     "tailwind-merge": "2.5.4"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.2",
     "@types/react": "18.3.11",
     "@types/react-dom": "18.3.1",
     "@vitejs/plugin-react": "4.3.3",

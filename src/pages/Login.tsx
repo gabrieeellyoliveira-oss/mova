@@ -8,7 +8,7 @@ import gabi from '@/assets/gabi-login.webp'
 /** Tela de acesso (projeto "Login Look Dashboard"): cartão escuro com o formulário e a ilustração da Gabi. */
 export default function Login() {
   return (
-    <main className="flex min-h-dvh w-full bg-creme p-3 sm:p-6 lg:px-8">
+    <main className="flex min-h-dvh w-full bg-creme p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:p-6 lg:px-8">
       <div className="grid w-full overflow-hidden rounded-[2.5rem] bg-ink p-3 text-ink-fg sm:rounded-[3rem] md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:p-4">
         <section className="order-2 flex flex-col items-center justify-center px-5 pb-8 pt-6 sm:px-10 md:order-1 md:px-12 md:py-10 lg:px-16 short:md:py-6">
           <div className="w-full max-w-[440px]">
