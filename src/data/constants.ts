@@ -31,7 +31,7 @@ export const AREAS: Record<AreaId, AreaMeta> = {
   leitura: { id: 'leitura', label: 'Leitura', path: '/leitura', icon: BookOpen, sprite: 'book', color: '#0C0A0E', soft: '#EBE4FA', tagline: 'Seus livros e novas histórias' },
   metas: { id: 'metas', label: 'Metas', path: '/metas', icon: Target, sprite: 'target', color: '#0C0A0E', soft: '#EBE7E0', tagline: 'Conquiste o que importa' },
   rotina: { id: 'rotina', label: 'Rotina', path: '/agenda', icon: Repeat, sprite: 'dumbbell', color: '#702335', soft: '#DCD1F4', tagline: 'Seus hábitos e bem-estar' },
-  trabalho: { id: 'trabalho', label: 'Trabalho', path: '/trabalho', icon: Briefcase, sprite: 'briefcase', color: '#6b3f26', soft: '#EBE4FA', tagline: 'Meta do mês e evolução' },
+  trabalho: { id: 'trabalho', label: 'Trabalho', path: '/agenda', icon: Briefcase, sprite: 'briefcase', color: '#6b3f26', soft: '#EBE4FA', tagline: 'Meta do mês e evolução' },
   notas: { id: 'notas', label: 'Notas', path: '/notas', icon: NotebookPen, sprite: 'note', color: '#2A4B2C', soft: '#D2E5C8' },
 }
 /** Área de uma tarefa (cai em "Geral" se a área não existir mais). */
@@ -41,11 +41,9 @@ export const areaMeta = (id: string): AreaMeta => AREAS[id as AreaId] ?? AREAS.g
 export const NAV_ITEMS: { label: string; path: string; sprite: IconName }[] = [
   { label: 'Dashboard', path: '/', sprite: 'home' },
   { label: 'Agenda', path: '/agenda', sprite: 'planner' },
-  { label: 'Trabalho', path: '/trabalho', sprite: 'briefcase' },
   { label: 'Sair de casa', path: '/sair-de-casa', sprite: 'piggy' },
   { label: 'Estudos', path: '/estudos', sprite: 'laptop' },
   { label: 'Leitura', path: '/leitura', sprite: 'book' },
-  { label: 'Evolução', path: '/evolucao', sprite: 'dumbbell' },
   { label: 'Diário', path: '/diario', sprite: 'note' },
   { label: 'Configurações', path: '/perfil', sprite: 'gear' },
 ]
