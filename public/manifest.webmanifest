@@ -1,6 +1,6 @@
 {
   "name": "MOVA",
-  "short_name": "MOVA",
+  "short_name": "mova",
   "description": "Mais movimento, mais vida.",
   "start_url": "/",
   "display": "standalone",
