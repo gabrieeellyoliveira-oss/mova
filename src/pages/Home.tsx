@@ -1,6 +1,5 @@
 import { HeroCard, InProgress, VaultCard } from '@/components/home/HomeCards'
 import { LinkedInWidget } from '@/components/widgets/LinkedInWidget'
-import { PinnedAssignments } from '@/components/college/PinnedAssignments'
 
 /** Visão geral: capa com data e clima, Sair de casa e LinkedIn lado a lado, e o que está em andamento. */
 export default function Home() {
@@ -11,7 +10,6 @@ export default function Home() {
         <VaultCard />
         <LinkedInWidget />
       </section>
-      <PinnedAssignments />
       <InProgress />
     </div>
   )

@@ -131,17 +131,19 @@ export function InProgress() {
   ]
   return (
     <section>
-      <h2 className="mb-4 flex items-center gap-2 font-serif text-2xl font-bold"><Layers size={20} /> Em andamento</h2>
+      <h2 className="mb-3 flex items-center gap-2 font-serif text-xl font-bold"><Layers size={18} /> Em andamento</h2>
       <div className="grid gap-6 md:grid-cols-2">
         {items.map(({ label, icon: I, value, to }) => (
-          <Link key={label} to={to} className={cn(card, 'group block transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-lift')}>
-            <div className="flex items-center justify-between">
-              <I size={24} />
-              <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-ink bg-quente transition group-hover:bg-lavanda"><ArrowRight size={16} /></span>
-            </div>
-            <p className="mt-4 font-serif text-xl font-bold">{label}</p>
-            <p className="text-sm text-tinta/60">{Math.round(value)}%</p>
-            <Bar value={value} className="mt-3 bg-nevoa" />
+          <Link key={label} to={to} className="group flex items-center gap-4 rounded-3xl border-2 border-ink bg-quente px-5 py-4 shadow-pixel transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-lift">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lavanda-100"><I size={20} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="font-serif text-lg font-bold">{label}</span>
+                <span className="text-sm font-semibold tabular-nums text-tinta/60">{Math.round(value)}%</span>
+              </span>
+              <Bar value={value} className="mt-2 bg-nevoa" />
+            </span>
+            <ArrowRight size={16} className="shrink-0 text-tinta/40 transition group-hover:text-ink" />
           </Link>
         ))}
       </div>
