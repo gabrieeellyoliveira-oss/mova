@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 import { useBooks, useIncome, useSettings, useStudyWeek, useVault } from '@/hooks/useData'
 import { useWeather, weatherKind } from '@/hooks/useWeather'
-import { fromISODate, today } from '@/utils/date'
+import { daysBetween, fromISODate, today } from '@/utils/date'
 import { money, ratio } from '@/utils/format'
 import { cn } from '@/lib/cn'
 
@@ -82,6 +82,20 @@ export function VaultCard() {
         <h2 className="flex items-center gap-2 font-serif text-xl font-bold"><HomeIcon size={20} /> Sair de casa</h2>
         <IconBtn label="Abrir Sair de casa" to="/sair-de-casa"><ArrowRight size={16} /></IconBtn>
       </div>
+      {v.targetDate && !done && (() => {
+        // contagem regressiva até o dia da mudança (data calculada pelo plano do cofre)
+        const days = Math.max(0, daysBetween(today(), v.targetDate))
+        const when = fromISODate(v.targetDate).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
+        return (
+          <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border-2 border-ink bg-ink px-5 py-4 text-ink-fg">
+            <div className="min-w-0">
+              <p className="font-serif text-4xl font-bold leading-none text-lavanda sm:text-5xl">{days.toLocaleString('pt-BR')} <span className="text-2xl sm:text-3xl">{days === 1 ? 'dia' : 'dias'}</span></p>
+              <p className="mt-1.5 text-sm text-ink-fg/75">para sair de casa · {when}</p>
+            </div>
+            <span className="text-4xl" aria-hidden>🔑</span>
+          </div>
+        )
+      })()}
       <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.15em] text-tinta/60">No cofre</p>
