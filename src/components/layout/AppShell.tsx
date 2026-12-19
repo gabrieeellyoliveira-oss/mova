@@ -1,3 +1,4 @@
+import { useOneTimeFixes } from '@/lib/oneTimeFixes'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { TopNav } from './TopNav'
@@ -11,6 +12,7 @@ import { useGoogleCalendarSync } from '@/lib/googleCalendar'
 export function AppShell() {
   const { pathname } = useLocation()
   useGoogleCalendarSync()
+  useOneTimeFixes()
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [pathname])

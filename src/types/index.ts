@@ -183,6 +183,8 @@ export interface TrousseauEntry extends Entity {
 }
 
 export interface VaultSettings {
+  /** Ajustes que o Claude aplicou uma vez a pedido da Gabi (ids), para não repetir em outro aparelho */
+  applied?: string[]
   /** Enxoval: quanto ela consegue guardar por mês para as caixinhas (padrão = o que sobra até R$ 1.000 depois da parcela do cofre) */
   trousseauMonthly?: number
   /** Enxoval: comprar tudo até N dias antes da mudança (padrão 30) */
