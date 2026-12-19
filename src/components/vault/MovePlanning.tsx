@@ -98,7 +98,7 @@ export function MovePlanning() {
           <DocsChecklist />
         </Card>
         <Card>
-          <CardHeader icon={<CalendarClock size={18} />} title="Linha do tempo" subtitle="etapas até a data meta · mande para a Agenda" />
+          <CardHeader icon={<CalendarClock size={18} />} title="Linha do tempo" subtitle="etapas até a data da mudança" />
           <MoveTimeline />
         </Card>
       </div>

@@ -1,13 +1,11 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import Home from '@/pages/Home'
-import Agenda from '@/pages/Agenda'
 import Vault from '@/pages/Vault'
 import Studies from '@/pages/Studies'
 import Reading from '@/pages/Reading'
 import Profile from '@/pages/Profile'
 import Login from '@/pages/Login'
-import Journal from '@/pages/Journal'
 import { useSession } from '@/lib/auth'
 import { BootScreen } from '@/components/auth/BootScreen'
 
@@ -22,8 +20,8 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route index element={<Home />} />
           <Route path="meu-dia" element={<Navigate to="/" replace />} />
-          <Route path="agenda" element={<Agenda />} />
-          <Route path="planejamento" element={<Navigate to="/agenda" replace />} />
+          <Route path="agenda" element={<Navigate to="/" replace />} />
+          <Route path="planejamento" element={<Navigate to="/" replace />} />
           <Route path="trabalho" element={<Navigate to="/" replace />} />
           <Route path="evolucao" element={<Navigate to="/" replace />} />
           <Route path="financas" element={<Navigate to="/sair-de-casa" replace />} />
@@ -31,7 +29,7 @@ export default function App() {
           <Route path="estudos" element={<Studies />} />
           <Route path="leitura" element={<Reading />} />
           <Route path="metas" element={<Navigate to="/" replace />} />
-          <Route path="diario" element={<Journal />} />
+          <Route path="diario" element={<Navigate to="/" replace />} />
           <Route path="conquistas" element={<Navigate to="/" replace />} />
           <Route path="notas" element={<Navigate to="/" replace />} />
           <Route path="perfil" element={<Profile />} />

@@ -1,8 +1,7 @@
-import { CalendarPlus, CalendarCheck, AlertTriangle } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import type { MoveGuarantee } from '@/types'
 import { db, vaultSettingsStore } from '@/store/db'
 import { useIncome, useTasks, useVault } from '@/hooks/useData'
-import { toast } from '@/hooks/useToast'
 import { money } from '@/utils/format'
 import { addDays, formatShort, today } from '@/utils/date'
 import { Checkbox } from '@/components/ui/Checkbox'
@@ -112,21 +111,10 @@ export function MoveTimeline() {
     const task = item.taskId ? tasks.find((x) => x.id === item.taskId) : undefined
     return { ...s, date, late: raw < t, done: !!item.done || !!task?.done, task }
   })
-  const send = (list: typeof steps) => {
-    let n = 0
-    list.filter((s) => !s.task && !s.done).forEach((s) => {
-      const order = Math.max(-1, ...db.tasks.store.get().map((x) => x.order)) + 1
-      const created = db.tasks.add({ title: s.label, date: s.date, area: 'sair', priority: s.before <= 20 ? 'alta' : 'media', done: false, order })
-      setItem(s.id, { taskId: created.id })
-      n++
-    })
-    toast(n ? `${n} ${n === 1 ? 'etapa foi' : 'etapas foram'} para a Agenda 🗓️` : 'Tudo já está na Agenda')
-  }
   const toggle = (s: (typeof steps)[number], x: boolean) => {
     setItem(s.id, { done: x })
     if (s.task) db.tasks.update(s.task.id, { done: x, completedAt: x ? new Date().toISOString() : undefined })
   }
-  const pending = steps.filter((s) => !s.task && !s.done).length
   return (
     <div>
       <ol className="relative space-y-1 border-l-2 border-ink/20 pl-5">
@@ -136,16 +124,10 @@ export function MoveTimeline() {
             <Checkbox checked={s.done} onChange={(x) => toggle(s, x)} label={s.label} color="#376139" />
             <span className="w-14 shrink-0 text-xs font-semibold tabular-nums text-tinta/60">{formatShort(s.date)}</span>
             <span className={cn('min-w-0 flex-1 text-sm', s.done && 'text-tinta/50 line-through')}>{s.label}{s.late && !s.done && s.before > 0 && <span className="ml-1.5 text-[11px] font-semibold text-cereja">atrasada</span>}</span>
-            {s.task ? <CalendarCheck size={15} className="shrink-0 text-oliva-600" aria-label="Na Agenda" />
-              : !s.done && <button onClick={() => send([s])} className="shrink-0 text-tinta/45 hover:text-ink" aria-label={`Mandar "${s.label}" para a Agenda`}><CalendarPlus size={15} /></button>}
+
           </li>
         ))}
       </ol>
-      {pending > 0 && (
-        <button onClick={() => send(steps)} className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-full border-2 border-ink bg-lavanda px-4 text-sm font-semibold hover:brightness-105">
-          <CalendarPlus size={15} /> Mandar {pending === steps.length ? 'tudo' : `as ${pending} que faltam`} para a Agenda
-        </button>
-      )}
     </div>
   )
 }

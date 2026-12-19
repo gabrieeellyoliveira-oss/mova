@@ -163,7 +163,30 @@ export interface VaultCost extends Entity {
   order: number
 }
 
+/** Enxoval: uma caixinha de dinheiro para cada coisa que ela quer comprar antes da mudança. */
+export interface TrousseauItem extends Entity {
+  name: string
+  /** Quanto custa (o que ela pesquisou) */
+  price: number
+  /** Ordem na fila: o plano enche as caixinhas nessa ordem */
+  order: number
+  link?: string
+  bought?: boolean
+  boughtAt?: ISODate
+}
+/** Dinheiro guardado (ou retirado) de uma caixinha do enxoval. */
+export interface TrousseauEntry extends Entity {
+  itemId: string
+  amount: number
+  date: ISODate
+  type: 'deposito' | 'retirada'
+}
+
 export interface VaultSettings {
+  /** Enxoval: quanto ela consegue guardar por mês para as caixinhas (padrão = o que sobra até R$ 1.000 depois da parcela do cofre) */
+  trousseauMonthly?: number
+  /** Enxoval: comprar tudo até N dias antes da mudança (padrão 30) */
+  trousseauLeadDays?: number
   /** Meta usada quando não há custos cadastrados */
   manualTarget: number
   /** Quando quero sair de casa (opcional) */
