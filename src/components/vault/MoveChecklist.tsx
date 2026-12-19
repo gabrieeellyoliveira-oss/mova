@@ -46,7 +46,7 @@ const setItem = (id: string, patch: { done?: boolean; taskId?: string }) =>
 /** Aluguel: renda exigida (3x a moradia) × salário, e a garantia escolhida. */
 export function GuaranteeCard() {
   const v = useVault()
-  const inc = useIncome()
+  const inc = useIncome(v.targetDate?.slice(0, 7))
   const required = v.rent * 3
   const short = inc.total < required
   const chosen = v.settings.guarantee

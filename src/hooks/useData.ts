@@ -14,11 +14,15 @@ import type { Goal, Habit, MoveNote, Transaction, VaultCost, VaultEntry, VaultSe
 export const useSettings = () => useStore(settingsStore)
 
 /** Renda fixa da Gabi: salário R$ 2.185 e vale-alimentação R$ 500 (editáveis em Finanças e Sair de casa). */
-export function useIncome() {
+export function useIncome(month?: string) {
   const s = useSettings()
-  const salary = s.salary ?? 2185
+  const base = s.salary ?? 2185
+  const at = month ?? monthKey(today())
+  const change = s.salaryChange && s.salaryChange.salary > 0 ? s.salaryChange : undefined
+  // salário do mês: o novo a partir do mês em que ela passa a recebê-lo
+  const salary = change && at >= change.from ? change.salary : base
   const voucher = s.mealVoucher ?? 500
-  return { salary, voucher, total: salary + voucher, payday: s.payday ?? 5, card: s.creditCard ?? 0 }
+  return { salary, voucher, total: salary + voucher, payday: s.payday ?? 5, card: s.creditCard ?? 0, base, change, upcoming: change && monthKey(today()) < change.from ? change : undefined }
 }
 export const useEvents = () => useCollection(db.events)
 export const useTasks = () => useCollection(db.tasks)

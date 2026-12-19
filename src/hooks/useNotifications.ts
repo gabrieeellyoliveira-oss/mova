@@ -23,9 +23,9 @@ export function useNotifications(now: Date): Notice[] {
     // parcela do mês (sugestão do mova ou o valor dela, até R$ 1.000): lembrar a partir do dia do pagamento
     const parcelLeft = Math.max(0, (vault.neededPerMonth ?? 0) - Math.max(0, vault.thisMonth))
     if (vault.remaining > 0 && now.getDate() >= inc.payday && parcelLeft > 0)
-      list.push({ id: `parcela-${t.slice(0, 7)}`, emoji: '🔑', title: `Parcela do mês: guarde ${money(Math.round(parcelLeft))}`, text: vault.targetDate ? `para sair de casa em ${new Date(`${vault.targetDate}T12:00:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}` : 'vai para o cofre', path: '/sair-de-casa' })
+      list.push({ id: `parcela-${t.slice(0, 7)}`, emoji: '🔑', title: `Parcela do mês: guarde ${money(Math.round(parcelLeft))}`, text: vault.targetDate ? `para sair de casa em ${new Date(`${vault.targetDate}T12:00:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}` : 'vai para o cofre', path: '/financeiro' })
     else if (vault.remaining > 0 && vault.thisMonth <= 0)
-      list.push({ id: `vault-${t.slice(0, 7)}`, emoji: '🪙', title: 'Que tal guardar um pouquinho no cofre?', text: `faltam ${Math.round(100 - vault.progress)}% para sair de casa`, path: '/sair-de-casa' })
+      list.push({ id: `vault-${t.slice(0, 7)}`, emoji: '🪙', title: 'Que tal guardar um pouquinho no cofre?', text: `faltam ${Math.round(100 - vault.progress)}% para sair de casa`, path: '/financeiro' })
     courses.filter((c) => c.active && c.deadline && daysBetween(t, c.deadline) >= 0 && daysBetween(t, c.deadline) <= 10).forEach((c) =>
       list.push({ id: `course-${c.id}`, emoji: '📚', title: `${c.name}`, text: `prazo ${relativeDay(c.deadline!)}`, path: '/estudos' }))
     return list

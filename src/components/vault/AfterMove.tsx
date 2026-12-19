@@ -10,7 +10,8 @@ const r0 = (n: number) => money(n).replace(',00', '')
 /** Depois que eu sair: salário + VA − moradia total − custos fixos − mercado (editáveis) = sobra no mês. */
 export function AfterMove() {
   const v = useVault()
-  const inc = useIncome()
+  // renda do mês da mudança (já com o salário novo, se ele mudar antes)
+  const inc = useIncome(v.targetDate?.slice(0, 7))
   const [edit, setEdit] = useState<{ id: string; v: string } | null>(null)
   const [nw, setNw] = useState({ name: '', amount: '' })
   const setCosts = (fn: (l: typeof v.livingCosts) => typeof v.livingCosts) => vaultSettingsStore.set((p) => ({ ...p, livingCosts: fn(p.livingCosts ?? v.livingCosts) }))

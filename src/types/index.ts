@@ -420,6 +420,8 @@ export interface Settings {
   yearlyBooksGoal: number
   /** Salário mensal (R$) */
   salary?: number
+  /** Salário novo a partir de um mês (o mês em que passa a RECEBER, ex.: '2027-02'); até lá vale `salary` */
+  salaryChange?: { from: string; salary: number }
   /** Vale-alimentação mensal (R$) */
   mealVoucher?: number
   /** Dia do mês em que o salário cai */

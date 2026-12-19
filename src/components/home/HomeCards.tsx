@@ -79,7 +79,7 @@ export function VaultCard() {
     <div className={card}>
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 font-serif text-xl font-bold"><HomeIcon size={20} /> Sair de casa</h2>
-        <IconBtn label="Abrir Sair de casa" to="/sair-de-casa"><ArrowRight size={16} /></IconBtn>
+        <IconBtn label="Abrir Sair de casa" to="/financeiro"><ArrowRight size={16} /></IconBtn>
       </div>
       {moveDate && !done && (() => {
         // contagem regressiva até o dia da mudança (data do cofre)
@@ -123,7 +123,7 @@ export function VaultCard() {
 /** Minha próxima casa: a casa favorita da pesquisa (Planejamento), com valor por mês e link do anúncio. */
 export function HouseCard() {
   const v = useVault()
-  const inc = useIncome()
+  const inc = useIncome(v.targetDate?.slice(0, 7))
   const notes = useMoveNotes().filter((n) => n.kind === 'casa' && n.status !== 'descartado')
   const fav = notes.filter((n) => n.status === 'favorito')
   const house = fav.find((n) => Math.abs((n.total ?? n.price ?? 0) - v.rent) < 1) ?? fav[0] ?? notes[0]
@@ -134,7 +134,7 @@ export function HouseCard() {
       <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
         <span className="text-4xl">🏡</span>
         <p className="text-sm text-tinta/65">Salve a casa que você gostou na pesquisa e marque como ♥ favorita.</p>
-        <Link to="/sair-de-casa?aba=planejamento" className="text-sm font-semibold text-cereja hover:underline">Abrir Planejamento →</Link>
+        <Link to="/financeiro?aba=planejamento" className="text-sm font-semibold text-cereja hover:underline">Abrir Planejamento →</Link>
       </div>
     </div>
   )
@@ -159,7 +159,7 @@ export function HouseCard() {
             <h2 className="mt-1 font-serif text-xl font-bold leading-snug">{house.title}</h2>
             {place && <p className="mt-0.5 truncate text-sm text-tinta/60">{place}</p>}
           </div>
-          <IconBtn label="Abrir pesquisa de casas" to="/sair-de-casa?aba=planejamento"><ArrowRight size={16} /></IconBtn>
+          <IconBtn label="Abrir pesquisa de casas" to="/financeiro?aba=planejamento"><ArrowRight size={16} /></IconBtn>
         </div>
         <p className="mt-4 font-serif text-3xl font-bold text-cereja">{r0(monthly)}<span className="font-sans text-sm font-normal text-tinta/55">/mês com tudo</span></p>
         <p className={cn('mt-1 text-xs', inc.total >= need3x ? 'text-oliva-600' : 'text-tinta/60')}>
@@ -184,13 +184,13 @@ export function TrousseauCard() {
     <div className={cn(card, 'flex flex-col')}>
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 font-serif text-xl font-bold"><ShoppingBag size={20} /> Enxoval</h2>
-        <IconBtn label="Abrir enxoval" to="/sair-de-casa?aba=enxoval"><ArrowRight size={16} /></IconBtn>
+        <IconBtn label="Abrir enxoval" to="/financeiro?aba=enxoval"><ArrowRight size={16} /></IconBtn>
       </div>
       {t.rows.length === 0 && t.bought.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
           <span className="text-4xl">🛍️</span>
           <p className="text-sm text-tinta/65">Crie caixinhas para o que você quer levar na mudança.</p>
-          <Link to="/sair-de-casa?aba=enxoval" className="text-sm font-semibold text-cereja hover:underline">Criar caixinhas →</Link>
+          <Link to="/financeiro?aba=enxoval" className="text-sm font-semibold text-cereja hover:underline">Criar caixinhas →</Link>
         </div>
       ) : (
         <>
@@ -209,7 +209,7 @@ export function TrousseauCard() {
               </li>
             ))}
           </ul>
-          {t.rows.length > 3 && <Link to="/sair-de-casa?aba=enxoval" className="mt-auto pt-4 text-sm font-semibold hover:underline">+ {t.rows.length - 3} {t.rows.length - 3 === 1 ? 'caixinha' : 'caixinhas'} →</Link>}
+          {t.rows.length > 3 && <Link to="/financeiro?aba=enxoval" className="mt-auto pt-4 text-sm font-semibold hover:underline">+ {t.rows.length - 3} {t.rows.length - 3 === 1 ? 'caixinha' : 'caixinhas'} →</Link>}
         </>
       )}
     </div>

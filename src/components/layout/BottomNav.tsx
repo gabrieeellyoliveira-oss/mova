@@ -9,7 +9,7 @@ const items: ({ label: string; path: string; sprite: IconName } | null)[] = [
   { label: 'Início', path: '/', sprite: 'home' },
   { label: 'Estudos', path: '/estudos', sprite: 'laptop' },
   null,
-  { label: 'Sair de casa', path: '/sair-de-casa', sprite: 'piggy' },
+  { label: 'Financeiro', path: '/financeiro', sprite: 'coins' },
   { label: 'Perfil', path: '/perfil', sprite: 'user' },
 ]
 

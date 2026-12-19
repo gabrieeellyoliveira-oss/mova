@@ -1,4 +1,4 @@
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import Home from '@/pages/Home'
 import Vault from '@/pages/Vault'
@@ -24,8 +24,9 @@ export default function App() {
           <Route path="planejamento" element={<Navigate to="/" replace />} />
           <Route path="trabalho" element={<Navigate to="/" replace />} />
           <Route path="evolucao" element={<Navigate to="/" replace />} />
-          <Route path="financas" element={<Navigate to="/sair-de-casa" replace />} />
-          <Route path="sair-de-casa" element={<Vault />} />
+          <Route path="financeiro" element={<Vault />} />
+          <Route path="financas" element={<KeepQuery to="/financeiro" />} />
+          <Route path="sair-de-casa" element={<KeepQuery to="/financeiro" />} />
           <Route path="estudos" element={<Studies />} />
           <Route path="leitura" element={<Reading />} />
           <Route path="metas" element={<Navigate to="/" replace />} />
@@ -38,4 +39,10 @@ export default function App() {
       </Routes>
     </HashRouter>
   )
+}
+
+/** Redireciona mantendo o ?aba= (ex.: links antigos de /sair-de-casa?aba=enxoval). */
+function KeepQuery({ to }: { to: string }) {
+  const { search } = useLocation()
+  return <Navigate to={`${to}${search}`} replace />
 }

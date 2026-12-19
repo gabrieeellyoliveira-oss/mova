@@ -27,7 +27,7 @@ export function useGlobalSearch(query: string): SearchResult[] {
     if (q.length < 2) return []
     const hit = (...s: (string | undefined)[]) => s.some((x) => x && normalize(x).includes(q))
     const out: SearchResult[] = []
-    costs.filter((c) => hit(c.name)).forEach((c) => out.push({ id: c.id, group: 'Cofre: sair de casa', title: c.name, subtitle: money(c.amount), path: '/sair-de-casa' }))
+    costs.filter((c) => hit(c.name)).forEach((c) => out.push({ id: c.id, group: 'Cofre: sair de casa', title: c.name, subtitle: money(c.amount), path: '/financeiro' }))
     books.filter((b) => hit(b.title, b.author)).forEach((b) => out.push({ id: b.id, group: 'Livros', title: b.title, subtitle: b.author, path: `/leitura?livro=${b.id}` }))
     courses.filter((c) => hit(c.name, c.institution)).forEach((c) => out.push({ id: c.id, group: 'Estudos', title: c.name, subtitle: c.institution, path: '/estudos' }))
     return out.slice(0, 30)

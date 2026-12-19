@@ -26,7 +26,7 @@ export interface AreaMeta {
 export const AREAS: Record<AreaId, AreaMeta> = {
   geral: { id: 'geral', label: 'Geral', path: '/', icon: Home, sprite: 'home', color: '#0C0A0E', soft: '#F1EFF4' },
   financas: { id: 'financas', label: 'Finanças', path: '/financas', icon: Wallet, sprite: 'coins', color: '#0C0A0E', soft: '#DCD1F4', tagline: 'Controle seus gastos e metas' },
-  sair: { id: 'sair', label: 'Sair de casa', path: '/sair-de-casa', icon: PiggyBank, sprite: 'piggy', color: '#C3AEEC', soft: '#EBE4FA', tagline: 'Seu cofre para a casa nova' },
+  sair: { id: 'sair', label: 'Sair de casa', path: '/financeiro', icon: PiggyBank, sprite: 'piggy', color: '#C3AEEC', soft: '#EBE4FA', tagline: 'Seu cofre para a casa nova' },
   estudos: { id: 'estudos', label: 'Estudos', path: '/estudos', icon: GraduationCap, sprite: 'laptop', color: '#376139', soft: '#D2E5C8', tagline: 'Acompanhe seus cursos e progresso' },
   leitura: { id: 'leitura', label: 'Leitura', path: '/leitura', icon: BookOpen, sprite: 'book', color: '#0C0A0E', soft: '#EBE4FA', tagline: 'Seus livros e novas histórias' },
   metas: { id: 'metas', label: 'Metas', path: '/metas', icon: Target, sprite: 'target', color: '#0C0A0E', soft: '#EBE7E0', tagline: 'Conquiste o que importa' },
@@ -40,7 +40,7 @@ export const areaMeta = (id: string): AreaMeta => AREAS[id as AreaId] ?? AREAS.g
 /** Abas do app (Configurações fica só no menu do perfil). */
 export const NAV_ITEMS: { label: string; path: string; sprite: IconName }[] = [
   { label: 'Dashboard', path: '/', sprite: 'home' },
-  { label: 'Sair de casa', path: '/sair-de-casa', sprite: 'piggy' },
+  { label: 'Financeiro', path: '/financeiro', sprite: 'coins' },
   { label: 'Estudos', path: '/estudos', sprite: 'laptop' },
   { label: 'Leitura', path: '/leitura', sprite: 'book' },
   { label: 'Configurações', path: '/perfil', sprite: 'gear' },
