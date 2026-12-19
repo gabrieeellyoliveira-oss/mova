@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, Check, ExternalLink, Pencil, Plus, ShoppingBag, Undo2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, ClipboardList, ExternalLink, Pencil, Plus, ShoppingBag, Undo2 } from 'lucide-react'
 import type { TrousseauItem } from '@/types'
 import { db, vaultSettingsStore } from '@/store/db'
 import { SAVE_CAP, isAutoName, useVaultCosts } from '@/hooks/useData'
@@ -21,6 +21,54 @@ const monthTiny = (k?: string | null) => { if (!k) return '—'; const [y, m] = 
 const dateBR = (s?: string) => (s ? new Date(`${s}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—')
 const domainOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } }
 const SUGGESTIONS = ['Kit de panelas', 'Televisão', 'Jogo de cama', 'Toalhas', 'Pratos e talheres', 'Micro-ondas', 'Air fryer', 'Liquidificador', 'Ventilador', 'Cortinas', 'Kit de limpeza']
+
+/**
+ * Lê uma lista colada: uma coisa por linha, com o preço no fim e o link opcional.
+ * Ex.: "Televisão, 1.800" · "Kit de panelas - R$ 250 https://shopee.com.br/..." · "Mesa de cozinha 1100".
+ */
+export function parseList(text: string) {
+  return text.split(/\n+/).map((raw) => raw.trim()).filter(Boolean).map((raw) => {
+    const link = raw.match(/(https?:\/\/\S+|www\.\S+)/i)?.[0]
+    let line = link ? raw.replace(link, ' ') : raw
+    line = line.replace(/^[-•*\d.)\s]+(?=\D)/, '').trim()
+    const m = line.match(/(?:R\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:reais)?\s*$/i)
+    const price = m ? parseMoney(m[1]) : 0
+    const name = (m ? line.slice(0, m.index) : line).replace(/[\s,;:–—\-=|]+$/, '').replace(/\s*R\$\s*$/i, '').trim()
+    return { name, price, link: link ? (/^https?:/i.test(link) ? link : `https://${link}`) : undefined }
+  }).filter((x) => x.name)
+}
+
+/** Colar uma lista inteira e criar todas as caixinhas de uma vez. */
+function PasteForm({ onClose }: { onClose: () => void }) {
+  const items = useTrousseauItems()
+  const [text, setText] = useState('')
+  const parsed = parseList(text)
+  const ok = parsed.filter((x) => x.price > 0)
+  const save = () => {
+    let order = nextOrder(items)
+    ok.forEach((x) => db.trousseau.add({ name: x.name, price: x.price, link: x.link, order: order++ }))
+    toast(`${ok.length} ${ok.length === 1 ? 'caixinha criada' : 'caixinhas criadas'} 🛍️`)
+    onClose()
+  }
+  return (
+    <Modal open onClose={onClose} title="Colar lista" subtitle="uma coisa por linha, com o preço no fim (o link é opcional)"
+      footer={<><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button onClick={save} disabled={!ok.length}>Criar {ok.length || ''} {ok.length === 1 ? 'caixinha' : 'caixinhas'}</Button></>}>
+      <textarea autoFocus aria-label="Lista do enxoval" value={text} onChange={(e) => setText(e.target.value)} rows={7}
+        placeholder={'Televisão, 1.800\nKit de panelas, 250\nMesa de cozinha, 1.100'}
+        className="w-full rounded-2xl border-2 border-ink bg-quente p-4 text-[15px] leading-relaxed focus:outline-none focus:ring-4 focus:ring-lavanda/60" />
+      {parsed.length > 0 && (
+        <ul className="mt-3 space-y-1.5">
+          {parsed.map((x, i) => (
+            <li key={i} className={cn('flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm', x.price > 0 ? 'bg-lavanda-100' : 'bg-[#F6D6DC]')}>
+              <span>{itemEmoji(x.name)}</span><span className="min-w-0 flex-1 truncate font-medium">{x.name}</span>
+              <span className="shrink-0 font-semibold">{x.price > 0 ? r0(x.price) : 'falta o preço'}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Modal>
+  )
+}
 
 /** Guardar (ou tirar) dinheiro de uma caixinha. */
 function MoneyForm({ item, initial, onClose }: { item: TrousseauItem; initial?: number; onClose: () => void }) {
@@ -98,6 +146,7 @@ export function Trousseau() {
   const items = useTrousseauItems()
   const costs = useVaultCosts().filter((c) => !isAutoName(c.name))
   const [form, setForm] = useState<TrousseauItem | 'new' | null>(null)
+  const [paste, setPaste] = useState(false)
   const [money_, setMoney] = useState<{ item: TrousseauItem; amount?: number } | null>(null)
   const [amount, setAmount] = useState<string | null>(null)
   const [moving, setMoving] = useState<string | null>(null)
@@ -165,6 +214,7 @@ export function Trousseau() {
           </div>
           <div className="flex flex-col items-stretch gap-2 lg:items-end">
             <button onClick={() => setForm('new')} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-quente px-5 font-semibold text-ink hover:bg-lavanda"><Plus size={16} strokeWidth={2.6} /> Nova caixinha</button>
+            <button onClick={() => setPaste(true)} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border-2 border-ink-fg/50 px-5 text-sm font-semibold hover:bg-ink-fg/10"><ClipboardList size={15} /> Colar lista</button>
             <label className="text-sm text-ink-fg/70">Comprar até{' '}
               <select aria-label="Quantos dias antes da mudança" value={t.leadDays} onChange={(e) => vaultSettingsStore.set((p) => ({ ...p, trousseauLeadDays: Number(e.target.value) }))}
                 className="rounded-lg border border-ink-fg/30 bg-ink px-1 py-0.5 text-ink-fg">
@@ -195,13 +245,13 @@ export function Trousseau() {
       {/* caixinhas */}
       {t.rows.length === 0 ? (
         <EmptyState title="Nenhuma caixinha ainda" text="Ex.: kit de panelas, televisão, jogo de cama. Ponha o preço que você achou e eu digo quanto guardar e quando dá para comprar."
-          action={<Button size="sm" onClick={() => setForm('new')}><Plus size={14} /> Nova caixinha</Button>} />
+          action={<div className="flex flex-wrap justify-center gap-2"><Button size="sm" onClick={() => setPaste(true)}><ClipboardList size={14} /> Colar lista</Button><Button size="sm" variant="light" onClick={() => setForm('new')}><Plus size={14} /> Nova caixinha</Button></div>} />
       ) : (
         <section>
           <h2 className="mb-3 font-serif text-xl font-bold">Caixinhas <span className="font-sans text-sm font-normal text-tinta/55">· na ordem em que vão ser compradas</span></h2>
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {t.rows.map((r, i) => (
-              <div key={r.item.id} className="flex flex-col rounded-3xl border-2 border-ink bg-quente p-5 shadow-pixel">
+              <div key={r.item.id} className="flex min-w-0 flex-col rounded-3xl border-2 border-ink bg-quente p-5 shadow-pixel">
                 <div className="flex items-start gap-3">
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-lavanda-100 text-2xl">{itemEmoji(r.item.name)}</span>
                   <div className="min-w-0 flex-1">
@@ -274,6 +324,7 @@ export function Trousseau() {
         </Card>
       )}
 
+      {paste && <PasteForm onClose={() => setPaste(false)} />}
       {form && <ItemForm initial={form === 'new' ? undefined : form} onClose={() => setForm(null)} />}
       {money_ && <MoneyForm item={money_.item} initial={money_.amount} onClose={() => setMoney(null)} />}
     </div>
