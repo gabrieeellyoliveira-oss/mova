@@ -8,6 +8,7 @@ import { AfterMove } from '@/components/vault/AfterMove'
 import { EntryList } from '@/components/vault/EntryList'
 import { MovePlanning } from '@/components/vault/MovePlanning'
 import { Trousseau } from '@/components/vault/Trousseau'
+import { SavingsCards } from '@/components/vault/SavingsCards'
 import { cn } from '@/lib/cn'
 import { IncomeCard } from '@/components/finance/IncomeCard'
 
@@ -37,7 +38,8 @@ function VaultFinance() {
   const { end } = useTrail()
   return (
     <div className="space-y-6">
-      <VaultHero />
+      <SavingsCards />
+      <div id="cofre" className="scroll-mt-24"><VaultHero /></div>
       <VaultKpis />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

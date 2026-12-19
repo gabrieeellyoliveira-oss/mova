@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, Check, ClipboardList, ExternalLink, Pencil, Plus, ShoppingBag, Undo2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, ClipboardList, ExternalLink, Pencil, Plus, Undo2 } from 'lucide-react'
 import type { TrousseauItem } from '@/types'
-import { db, vaultSettingsStore } from '@/store/db'
-import { SAVE_CAP, isAutoName, useVaultCosts } from '@/hooks/useData'
+import { db } from '@/store/db'
 import { itemEmoji, nextOrder, useTrousseau, useTrousseauItems } from '@/hooks/useTrousseau'
 import { money, moneyInput, parseMoney } from '@/utils/format'
 import { today } from '@/utils/date'
@@ -12,11 +11,10 @@ import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Form'
 import { DeleteButton, EmptyState } from '@/components/ui/Misc'
-import { Progress, Ring } from '@/components/ui/Progress'
+import { Progress } from '@/components/ui/Progress'
 import { cn } from '@/lib/cn'
 
 const r0 = (n: number) => money(Math.round(n * 100) / 100).replace(',00', '')
-const monthLong = (k?: string | null) => { if (!k) return '—'; const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) }
 const monthTiny = (k?: string | null) => { if (!k) return '—'; const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }).replace('. de ', '/').replace('.', '') }
 const domainOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } }
 const SUGGESTIONS = ['Kit de panelas', 'Televisão', 'Jogo de cama', 'Toalhas', 'Pratos e talheres', 'Micro-ondas', 'Air fryer', 'Liquidificador', 'Ventilador', 'Cortinas', 'Kit de limpeza']
@@ -142,15 +140,9 @@ function ItemForm({ initial, onClose }: { initial?: TrousseauItem; onClose: () =
  */
 export function Trousseau() {
   const t = useTrousseau()
-  const items = useTrousseauItems()
-  const costs = useVaultCosts().filter((c) => !isAutoName(c.name))
   const [form, setForm] = useState<TrousseauItem | 'new' | null>(null)
   const [paste, setPaste] = useState(false)
   const [money_, setMoney] = useState<{ item: TrousseauItem; amount?: number } | null>(null)
-  const [amount, setAmount] = useState<string | null>(null)
-  const [moving, setMoving] = useState<string | null>(null)
-  const setMonthly = (n?: number) => vaultSettingsStore.set((p) => ({ ...p, trousseauMonthly: n && n > 0 ? Math.min(SAVE_CAP, n) : undefined }))
-  const commit = () => { if (amount === null) return; const n = parseMoney(amount); setAmount(null); if (Number.isFinite(n) && n > 0) setMonthly(Math.round(n)) }
   const move = (dir: -1 | 1, id: string) => {
     const list = [...t.rows.map((r) => r.item)]
     const i = list.findIndex((x) => x.id === id), j = i + dir
@@ -158,83 +150,22 @@ export function Trousseau() {
     ;[list[i], list[j]] = [list[j], list[i]]
     list.forEach((x, k) => db.trousseau.update(x.id, { order: k }))
   }
-  const sims = Array.from(new Set([t.monthly - 200, t.monthly - 100, t.monthly + 100, t.monthly + 200, t.neededToDeadline ?? 0].map((x) => Math.round(x / 50) * 50)))
-    .filter((x) => x >= 100 && x <= SAVE_CAP && x !== t.monthly).sort((a, b) => a - b).slice(0, 4)
-  const lastDone = t.plan.lastMonth
-  const splitNow = t.rows.filter((r) => r.suggestNow > 0)
 
   return (
     <div className="space-y-6">
-      {/* veredito */}
-      <section className="rounded-[2rem] border-2 border-ink bg-ink p-6 text-ink-fg sm:p-8">
-        <div className="grid items-center gap-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
-          <Ring value={t.progress} size={150} stroke={13} color="#A8CA96" track="rgba(246,241,231,0.12)">
-            <div className="text-center"><p className="font-serif text-3xl font-bold">{Math.round(t.progress)}%</p><p className="text-xs text-ink-fg/70">guardado</p></div>
-          </Ring>
-          <div className="min-w-0">
-            <p className="text-xs uppercase tracking-[0.3em] text-lavanda">enxoval</p>
-            <p className="mt-2 font-serif text-2xl leading-snug sm:text-3xl">
-              {!t.rows.length ? <>Crie uma caixinha para cada coisa que você quer comprar 🛍️</>
-                : t.totalNeed <= 0 ? <>Tudo guardado! Já dá para comprar o enxoval inteiro 🎉</>
-                : t.plan.allDone ? <>Guardando <span className="text-lavanda">{r0(t.monthly)} por mês</span>, você compra tudo até <span className="text-lavanda">{monthLong(lastDone)}</span> 🛍️</>
-                : <>Guardando <span className="text-lavanda">{r0(t.monthly)} por mês</span>, o enxoval demora mais de 10 anos. Aumente o valor ou tire alguma coisa da lista.</>}
-            </p>
-            {t.rows.length > 0 && t.totalNeed > 0 && (
-              <p className="mt-2 text-sm text-ink-fg/70">Faltam <b className="text-ink-fg">{r0(t.totalNeed)}</b> de {r0(t.totalPrice)}.</p>
-            )}
-            {t.rows.length > 0 && t.totalNeed > 0 && (
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <label className="inline-flex h-11 items-center gap-1 rounded-full border-2 border-ink-fg/40 bg-ink-fg/5 pl-4 pr-3 focus-within:border-lavanda">
-                  <span className="text-sm text-ink-fg/70">{t.isSuggested ? 'Sugestão do mova: R$' : 'Vou guardar R$'}</span>
-                  <input inputMode="decimal" aria-label="Quanto guardar por mês no enxoval" value={amount ?? moneyInput(t.monthly)} onFocus={() => setAmount(moneyInput(t.monthly))}
-                    onChange={(e) => setAmount(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-                    className="w-16 bg-transparent font-serif text-lg font-bold text-ink-fg focus:outline-none" />
-                  <span className="text-sm text-ink-fg/70">/mês</span>
-                </label>
-                {sims.map((x) => { const s = t.simulate(x); return (
-                  <button key={x} onClick={() => setMonthly(x)} aria-label={`Guardar ${r0(x)} por mês no enxoval`} className="rounded-full border-2 border-ink-fg/25 px-3 py-1.5 text-xs text-ink-fg/80 hover:border-lavanda hover:text-ink-fg">
-                    {r0(x)} → <b className="text-ink-fg">{s.allDone ? monthTiny(s.lastMonth) : '—'}</b>
-                  </button>
-                ) })}
-                {!t.isSuggested && <button onClick={() => setMonthly(undefined)} className="rounded-full border-2 border-lavanda/60 px-3 py-1.5 text-xs font-semibold text-lavanda">usar a sugestão ({r0(t.suggested)})</button>}
-              </div>
-            )}
-            <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-ink-fg/75">
-              {t.rows.length > 0 && <span>Já guardado <b className="text-ink-fg">{r0(t.totalSaved)}</b></span>}
-              {t.boughtTotal > 0 && <span>Já comprado <b className="text-ink-fg">{r0(t.boughtTotal)}</b></span>}
-            </p>
-          </div>
-          <div className="flex flex-col items-stretch gap-2 lg:items-end">
-            <button onClick={() => setForm('new')} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-quente px-5 font-semibold text-ink hover:bg-lavanda"><Plus size={16} strokeWidth={2.6} /> Nova caixinha</button>
-            <button onClick={() => setPaste(true)} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border-2 border-ink-fg/50 px-5 text-sm font-semibold hover:bg-ink-fg/10"><ClipboardList size={15} /> Colar lista</button>
-          </div>
-        </div>
-      </section>
-
-      {/* este mês */}
-      {splitNow.length > 0 && (
-        <Card>
-          <CardHeader icon={<ShoppingBag size={18} />} title="Este mês, guarde assim" subtitle={`o plano enche as caixinhas na ordem da fila · ${r0(Math.max(0, t.thisMonth))} já guardados em ${new Date().toLocaleDateString('pt-BR', { month: 'long' })}`} />
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {splitNow.map((r) => (
-              <li key={r.item.id} className="flex items-center gap-3 rounded-2xl border-2 border-ink bg-lavanda-100 px-4 py-3">
-                <span className="text-2xl">{itemEmoji(r.item.name)}</span>
-                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{r.item.name}</span><span className="font-serif text-lg font-bold">{r0(r.suggestNow)}</span></span>
-                <button onClick={() => { db.trousseauEntries.add({ itemId: r.item.id, amount: r.suggestNow, date: today(), type: 'deposito' }); toast(`${r0(r.suggestNow)} na caixinha ${r.item.name} ✨`) }}
-                  className="rounded-full border-2 border-ink bg-quente px-3 py-1.5 text-xs font-semibold hover:bg-lavanda" aria-label={`Guardei ${r0(r.suggestNow)} em ${r.item.name}`}>Guardei ✓</button>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-
       {/* caixinhas */}
       {t.rows.length === 0 ? (
         <EmptyState title="Nenhuma caixinha ainda" text="Ex.: kit de panelas, televisão, jogo de cama. Ponha o preço que você achou e eu digo quanto guardar e quando dá para comprar."
           action={<div className="flex flex-wrap justify-center gap-2"><Button size="sm" onClick={() => setPaste(true)}><ClipboardList size={14} /> Colar lista</Button><Button size="sm" variant="light" onClick={() => setForm('new')}><Plus size={14} /> Nova caixinha</Button></div>} />
       ) : (
         <section>
-          <h2 className="mb-3 font-serif text-xl font-bold">Caixinhas <span className="font-sans text-sm font-normal text-tinta/55">· na ordem em que vão ser compradas</span></h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-serif text-xl font-bold">Caixinhas <span className="font-sans text-sm font-normal text-tinta/55">· na ordem em que vão ser compradas</span></h2>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="light" onClick={() => setPaste(true)}><ClipboardList size={14} /> Colar lista</Button>
+              <Button size="sm" onClick={() => setForm('new')}><Plus size={14} /> Nova caixinha</Button>
+            </div>
+          </div>
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {t.rows.map((r, i) => (
               <div key={r.item.id} className="flex min-w-0 flex-col rounded-3xl border-2 border-ink bg-quente p-5 shadow-pixel">
@@ -269,28 +200,6 @@ export function Trousseau() {
             ))}
           </div>
         </section>
-      )}
-
-      {/* trazer dos custos da mudança */}
-      {costs.length > 0 && (
-        <Card>
-          <CardHeader icon={<ShoppingBag size={18} />} title="Trazer dos Custos da mudança" subtitle="itens de enxoval que estão no cofre podem virar caixinhas (saem da meta do cofre)" />
-          <ul className="flex flex-wrap gap-2">
-            {costs.sort((a, b) => a.order - b.order).map((c) => (
-              <li key={c.id}>
-                {moving === c.id ? (
-                  <span className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-lavanda-100 px-3 py-1.5 text-sm">
-                    Mover {c.name}?
-                    <button className="font-semibold text-oliva-600" onClick={() => { db.trousseau.add({ name: c.name, price: c.amount, order: nextOrder(items) }); db.vaultCosts.remove(c.id); setMoving(null); toast(`${c.name} virou caixinha 🛍️`, { text: 'Saiu dos custos da mudança.' }) }}>sim</button>
-                    <button className="text-tinta/60" onClick={() => setMoving(null)}>não</button>
-                  </span>
-                ) : (
-                  <button onClick={() => setMoving(c.id)} className="rounded-full border-2 border-ink/25 px-3 py-1.5 text-sm hover:border-ink">{itemEmoji(c.name)} {c.name} · {r0(c.amount)}</button>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Card>
       )}
 
       {/* já comprado */}

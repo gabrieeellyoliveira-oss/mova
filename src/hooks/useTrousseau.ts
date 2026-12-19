@@ -16,7 +16,7 @@ const round50 = (n: number) => Math.ceil(n / 50) * 50
 export function itemEmoji(name: string) {
   const n = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   const map: [RegExp, string][] = [
-    [/mesa|cadeira/, '🪑'], [/sofa|poltrona|guarda|armario|estante|movel/, '🛋️'],
+    [/mesa|cadeira/, '🪑'], [/rack|sofa|poltrona|guarda|armario|estante|movel/, '🛋️'],
     [/panela|frigideira|cozinha|utensil/, '🍳'], [/tv|televis/, '📺'], [/cama|lencol|edredom|travesseiro|colch/, '🛏️'],
     [/toalha|banho/, '🧺'], [/prato|talher|copo|xicara|loua|louca/, '🍽️'], [/micro|forno|air ?fryer|fritadeira/, '♨️'],
     [/geladeira|freezer/, '🧊'], [/fogao|gas/, '🔥'], [/ventilador|ar condicionado/, '🌀'], [/maquina|lavar|tanquinho/, '🫧'],
