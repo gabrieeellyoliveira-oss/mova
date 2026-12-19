@@ -1,4 +1,3 @@
-import { parseMoney } from '@/utils/format'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Download, LogOut, RotateCcw, Upload } from 'lucide-react'
@@ -13,7 +12,6 @@ import { Card, CardHeader } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Field, FormGrid, Input } from '@/components/ui/Form'
 import { Icon } from '@/components/ui/Icon'
-import { GoogleCalendarCard } from '@/components/integrations/GoogleCalendarCard'
 import { LinkedInCard } from '@/components/integrations/LinkedInCard'
 
 export default function Profile() {
@@ -51,31 +49,30 @@ export default function Profile() {
         </div>
       </Card>
 
-      <section ref={connections} className="scroll-mt-6">
-        <h2 className="mb-4 text-xl font-bold text-tinta">Conexões</h2>
-        <div className="grid items-start gap-6 lg:grid-cols-2">
-          <GoogleCalendarCard />
-          <LinkedInCard />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="space-y-6">
+          <Card>
+            <CardHeader title="Sobre você" subtitle="salvo automaticamente" />
+            <FormGrid>
+              <Field label="Como quer ser chamada?"><Input value={s.name} onChange={(e) => set('name', e.target.value)} /></Field>
+              <Field label="Horas de estudo por semana"><Input type="number" value={s.weeklyStudyHours} onChange={(e) => set('weeklyStudyHours', Number(e.target.value))} /></Field>
+              <Field label="Meta de livros no ano"><Input type="number" value={s.yearlyBooksGoal} onChange={(e) => set('yearlyBooksGoal', Number(e.target.value))} /></Field>
+            </FormGrid>
+          </Card>
+          <Card className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold text-vinho">Acesso</p>
+              <p className="text-xs text-vinho/60">Entrou como {session}{cloudEnabled ? ' · conta na nuvem (Supabase)' : ' · acesso só deste navegador'}</p>
+            </div>
+            <Button variant="soft" onClick={signOut}><LogOut size={16} /> Sair</Button>
+          </Card>
         </div>
-      </section>
+        <section ref={connections} className="scroll-mt-6">
+          <LinkedInCard />
+        </section>
+      </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader title="Sobre você" subtitle="salvo automaticamente" />
-          <FormGrid>
-            <Field label="Como quer ser chamada?"><Input value={s.name} onChange={(e) => set('name', e.target.value)} /></Field>
-            <Field label="Orçamento mensal (R$)"><Input inputMode="decimal" defaultValue={s.monthlyBudget ? String(s.monthlyBudget).replace('.', ',') : ''} onBlur={(e) => { const n = parseMoney(e.target.value); if (n >= 0) set('monthlyBudget', n) }} placeholder="0,00" /></Field>
-            <Field label="Horas de estudo por semana"><Input type="number" value={s.weeklyStudyHours} onChange={(e) => set('weeklyStudyHours', Number(e.target.value))} /></Field>
-            <Field label="Meta de livros no ano"><Input type="number" value={s.yearlyBooksGoal} onChange={(e) => set('yearlyBooksGoal', Number(e.target.value))} /></Field>
-          </FormGrid>
-        </Card>
-        <Card className="lg:col-span-2 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-bold text-vinho">Acesso</p>
-            <p className="text-xs text-vinho/60">Entrou como {session}{cloudEnabled ? ' · conta na nuvem (Supabase)' : ' · acesso só deste navegador'}</p>
-          </div>
-          <Button variant="soft" onClick={signOut}><LogOut size={16} /> Sair</Button>
-        </Card>
+      <div>
         <Card tone="creme">
           <CardHeader title="Seus dados" subtitle={cloudEnabled ? 'salvos na nuvem e neste aparelho' : 'ficam guardados neste navegador'} />
           {cloudEnabled ? (

@@ -12,9 +12,6 @@ import { Chip } from '@/components/ui/Chip'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { Progress } from '@/components/ui/Progress'
 import { EmptyState, StarRating } from '@/components/ui/Misc'
-import { Icon } from '@/components/ui/Icon'
-import { WidgetHeader } from '@/components/widgets/WidgetHeader'
-import { cn } from '@/lib/cn'
 import { BookCover } from '@/components/books/BookCover'
 import { BookDetail } from '@/components/books/BookDetail'
 import { BookDoodle } from '@/components/doodles/Doodles'
@@ -69,30 +66,32 @@ export default function Reading() {
   return (
     <div className="space-y-8">
       {current && (
-        <Card>
-          <WidgetHeader title="Estou lendo" sprite="book" subtitle={`${reading.length} ${reading.length === 1 ? 'livro aberto' : 'livros abertos'}`} />
-          <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-            <div className="grid grid-cols-4 gap-2 self-start sm:grid-cols-5">
-              {reading.map((b) => (
-                <button key={b.id} onClick={() => setSlot(b.id)} aria-pressed={b.id === current.id} aria-label={b.title} className={cn('relative rounded-md border-2 p-1 transition', b.id === current.id ? 'border-px-line bg-rosa-100 shadow-pixel-glow' : 'border-px-line/30 bg-px-soft hover:border-px-line')}>
-                  <BookCover book={b} small />
-                  {b.id === current.id && <Icon name="sparkle" size={14} className="absolute -right-1.5 -top-1.5" />}
-                </button>
-              ))}
-              {Array.from({ length: Math.max(0, 5 - reading.length) }).map((_, i) => (
-                <button key={`empty${i}`} onClick={() => setShelf('quero')} className="hidden aspect-[2/3] rounded-md border-2 border-dashed border-px-line/25 bg-quente/30 sm:block" aria-label="Escolher próxima leitura" />
-              ))}
+        <section className="flex flex-col gap-6 rounded-[2rem] border-2 border-ink bg-ink p-6 text-ink-fg sm:flex-row sm:items-center sm:p-8">
+          <button onClick={() => setParams({ livro: current.id })} className="w-28 shrink-0 self-start rounded-md border-2 border-ink-fg/20 p-1 transition hover:border-lavanda sm:w-32" aria-label={`Abrir ${current.title}`}>
+            <BookCover book={current} small />
+          </button>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs uppercase tracking-[0.3em] text-lavanda">estou lendo</p>
+            <p className="mt-2 font-serif text-3xl font-bold leading-tight sm:text-4xl">{current.title}</p>
+            <p className="mt-1 text-ink-fg/70">{current.author}</p>
+            <div className="mt-4 flex max-w-lg items-center gap-3">
+              <Progress value={ratio(current.currentPage, current.pages)} color="#C3AEEC" track="rgba(246,241,231,0.14)" height={8} className="flex-1" />
+              <span className="text-sm font-semibold">{Math.round(ratio(current.currentPage, current.pages))}%</span>
             </div>
-            <div className="flex min-w-0 flex-col rounded-lg border-2 border-px-line bg-px-soft p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-cereja">Livro atual</p>
-              <p className="mt-1 font-heading text-2xl leading-tight text-vinho">{current.title}</p>
-              <p className="text-sm text-vinho/60">{current.author}</p>
-              <p className="mt-3 text-xs text-vinho/70">Página {current.currentPage} de {current.pages}</p>
-              <div className="mt-1 flex items-center gap-2"><Progress value={ratio(current.currentPage, current.pages)} color="#C3AEEC" height={8} className="flex-1" /><span className="text-sm font-semibold text-vinho">{Math.round(ratio(current.currentPage, current.pages))}%</span></div>
-              <Button className="mt-4 self-start" onClick={() => setParams({ livro: current.id })}>Continuar lendo</Button>
-            </div>
+            <p className="mt-1 text-sm text-ink-fg/70">Página {current.currentPage} de {current.pages}</p>
+            {reading.length > 1 && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="text-xs text-ink-fg/60">Também abertos:</span>
+                {reading.filter((b) => b.id !== current.id).map((b) => (
+                  <button key={b.id} onClick={() => setSlot(b.id)} className="rounded-full border-2 border-ink-fg/30 px-3 py-1 text-xs font-semibold transition hover:border-lavanda" aria-label={`Trocar para ${b.title}`}>{b.title}</button>
+                ))}
+              </div>
+            )}
           </div>
-        </Card>
+          <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:items-end">
+            <button onClick={() => setParams({ livro: current.id })} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-lavanda px-5 font-semibold text-ink transition hover:brightness-105">Continuar lendo</button>
+          </div>
+        </section>
       )}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section className="min-w-0">

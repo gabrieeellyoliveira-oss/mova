@@ -179,7 +179,7 @@ export function HouseCard() {
 export function TrousseauCard() {
   const t = useTrousseau()
   const r0 = (n: number) => money(Math.round(n)).replace(',00', '')
-  const TINTS = ['#F6E3BE', '#D6E2F8', '#E6D8FA', '#F8D9CC', '#F6D6F2', '#F5D4DD']
+  const TINTS = ['#EBE4FA', '#D2E5C8', '#FAF1DF', '#DCD1F4', '#F6D6DC', '#E3EED9']
   return (
     <div className={cn(card, 'flex flex-col')}>
       <div className="flex items-center justify-between">
@@ -197,14 +197,14 @@ export function TrousseauCard() {
           <p className="mt-4 text-xs font-semibold uppercase tracking-[0.15em] text-tinta/60">Total nas caixinhas</p>
           <p className="font-serif text-4xl font-bold">{money(t.totalSaved)}</p>
           <p className="text-sm text-tinta/60">de {r0(t.totalPrice)}{t.plan.allDone && t.totalNeed > 0 ? ` · tudo comprado até ${new Date(`${t.plan.lastMonth}-15`).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '')}` : ''}</p>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink/10"><div className="h-full rounded-full" style={{ width: `${t.progress}%`, background: '#820AD1' }} /></div>
+          <Bar value={t.progress} className="mt-3 bg-nevoa" />
           <ul className="mt-5 space-y-3">
             {t.rows.slice(0, 3).map((r, i) => (
               <li key={r.item.id} className="flex items-center gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-lg" style={{ background: TINTS[i % TINTS.length] }}>{itemEmoji(r.item.name)}</span>
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-ink text-lg" style={{ background: TINTS[i % TINTS.length] }}>{itemEmoji(r.item.name)}</span>
                 <span className="min-w-0 flex-1">
                   <span className="flex justify-between gap-2 text-sm"><span className="truncate font-medium">{r.item.name}</span><span className="shrink-0 tabular-nums text-tinta/60">{r0(r.saved)}</span></span>
-                  <span className="mt-1 block h-1 overflow-hidden rounded-full bg-ink/10"><span className="block h-full rounded-full" style={{ width: `${r.progress}%`, background: r.ready ? '#376139' : '#820AD1' }} /></span>
+                  <span className="mt-1 block h-1 overflow-hidden rounded-full bg-ink/10"><span className="block h-full rounded-full" style={{ width: `${r.progress}%`, background: r.ready ? '#376139' : '#0C0A0E' }} /></span>
                 </span>
               </li>
             ))}

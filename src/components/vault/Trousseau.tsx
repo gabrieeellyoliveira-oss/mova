@@ -11,6 +11,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Form'
 import { DeleteButton, EmptyState } from '@/components/ui/Misc'
+import { Progress } from '@/components/ui/Progress'
 import { cn } from '@/lib/cn'
 
 const r0 = (n: number) => money(Math.round(n * 100) / 100).replace(',00', '')
@@ -133,8 +134,8 @@ function ItemForm({ initial, onClose }: { initial?: TrousseauItem; onClose: () =
   )
 }
 
-const TINTS = ['#F6E3BE', '#D6E2F8', '#E6D8FA', '#F8D9CC', '#F6D6F2', '#F5D4DD', '#DCEBD2']
-const NU = '#820AD1' // roxo das caixinhas do Nubank
+/** Fundos pastel do mova para o ícone de cada caixinha (lavanda, sálvia, creme, rosa). */
+const TINTS = ['#EBE4FA', '#D2E5C8', '#FAF1DF', '#DCD1F4', '#F6D6DC', '#E3EED9']
 const dateShort = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')
 
 /** Detalhe de uma caixinha (como no app do Nubank): saldo, meta, Guardar/Resgatar, Comprei, editar, fila e histórico. */
@@ -154,19 +155,19 @@ function ItemDetail({ id, onClose, onEdit, onMoney }: { id: string; onClose: () 
     <Modal open onClose={onClose} size="sm" title={r.item.name} subtitle="Caixinha do enxoval">
       <div className="space-y-5">
         <div className="flex items-center gap-4">
-          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-3xl" style={{ background: TINTS[idx % TINTS.length] }}>{itemEmoji(r.item.name)}</span>
+          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border-2 border-ink text-3xl" style={{ background: TINTS[idx % TINTS.length] }}>{itemEmoji(r.item.name)}</span>
           <div className="min-w-0">
             <p className="text-sm text-tinta/60">Valor guardado</p>
             <p className="font-serif text-4xl font-bold leading-none tabular-nums">{money(r.saved)}</p>
           </div>
         </div>
         <div>
-          <div className="h-2 overflow-hidden rounded-full bg-ink/10"><div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${r.progress}%`, background: r.ready ? '#376139' : NU }} /></div>
+          <Progress value={r.progress} height={10} color={r.ready ? '#376139' : '#0C0A0E'} />
           <div className="mt-2 flex justify-between text-sm text-tinta/65"><span>Meta {r0(r.item.price)}</span><span>{r.ready ? 'pronto para comprar ✓' : `faltam ${r0(r.left)} · pago em ${monthTiny(r.doneAt)}`}</span></div>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => onMoney(r.item, 'deposito', r.suggestNow || undefined)} className="h-11 rounded-full font-semibold text-white transition hover:brightness-110" style={{ background: NU }}>Guardar</button>
-          <button onClick={() => onMoney(r.item, 'retirada')} disabled={r.saved <= 0} className="h-11 rounded-full border-2 font-semibold transition hover:bg-[#820AD1]/5 disabled:opacity-40" style={{ borderColor: NU, color: NU }}>Resgatar</button>
+          <button onClick={() => onMoney(r.item, 'deposito', r.suggestNow || undefined)} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border-2 border-ink bg-lavanda font-semibold text-ink shadow-pixel-sm transition hover:brightness-105"><Plus size={16} /> Guardar</button>
+          <button onClick={() => onMoney(r.item, 'retirada')} disabled={r.saved <= 0} className="h-11 rounded-full border-2 border-ink bg-quente font-semibold transition hover:bg-lavanda-100 disabled:opacity-40">Resgatar</button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => { db.trousseau.update(r.item.id, { bought: true, boughtAt: today() }); toast(`${r.item.name} comprado! 🛍️`, { text: 'Já pode ir separando para a mudança.' }); onClose() }}
@@ -208,7 +209,6 @@ export function Trousseau() {
   const [paste, setPaste] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
   const [money_, setMoney] = useState<{ item: TrousseauItem; amount?: number; kind: 'deposito' | 'retirada' } | null>(null)
-  const card = 'rounded-[1.75rem] border border-ink/10 bg-quente shadow-[0_2px_14px_rgba(12,10,14,0.06)]'
 
   return (
     <div className="space-y-6">
@@ -217,33 +217,35 @@ export function Trousseau() {
           action={<div className="flex flex-wrap justify-center gap-2"><Button size="sm" onClick={() => setPaste(true)}><ClipboardList size={14} /> Colar lista</Button><Button size="sm" variant="light" onClick={() => setForm('new')}><Plus size={14} /> Nova caixinha</Button></div>} />
       ) : (
         <>
-          {/* total, como no topo das caixinhas do Nubank */}
-          <section className={cn(card, 'flex flex-col gap-4 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-7')}>
-            <div className="min-w-0">
-              <p className="text-sm text-tinta/60">Total nas caixinhas</p>
-              <p className="mt-1 font-serif text-4xl font-bold tabular-nums sm:text-5xl">{money(t.totalSaved)}</p>
-              <p className="mt-1 text-sm text-tinta/60">{t.rows.length} {t.rows.length === 1 ? 'caixinha' : 'caixinhas'} · meta de {r0(t.totalPrice)}{t.boughtTotal > 0 && <> · {r0(t.boughtTotal)} já comprado</>}</p>
+          {/* topo escuro, como nas outras abas */}
+          <section className="flex flex-col gap-5 rounded-[2rem] border-2 border-ink bg-ink p-7 text-ink-fg sm:p-9 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs uppercase tracking-[0.3em] text-lavanda">enxoval</p>
+              <p className="mt-2 text-sm text-ink-fg/70">Total nas caixinhas</p>
+              <p className="font-serif text-4xl font-bold tabular-nums sm:text-5xl">{money(t.totalSaved)}</p>
+              <div className="mt-3 max-w-md"><Progress value={t.progress} height={8} color="#C3AEEC" track="rgba(246,241,231,0.14)" /></div>
+              <p className="mt-2 text-sm text-ink-fg/70">{t.rows.length} {t.rows.length === 1 ? 'caixinha' : 'caixinhas'} · meta de {r0(t.totalPrice)}{t.boughtTotal > 0 && <> · {r0(t.boughtTotal)} já comprado</>}</p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <button onClick={() => setPaste(true)} className="inline-flex h-11 items-center gap-1.5 rounded-full border-2 px-5 text-sm font-semibold transition hover:bg-[#820AD1]/5" style={{ borderColor: NU, color: NU }}><ClipboardList size={15} /> Colar lista</button>
-              <button onClick={() => setForm('new')} className="inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-white transition hover:brightness-110" style={{ background: NU }}><Plus size={16} /> Nova caixinha</button>
+            <div className="flex flex-wrap gap-2 lg:flex-col lg:items-end">
+              <button onClick={() => setForm('new')} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-quente px-5 font-semibold text-ink transition hover:bg-lavanda"><Plus size={16} strokeWidth={2.6} /> Nova caixinha</button>
+              <button onClick={() => setPaste(true)} className="inline-flex h-11 items-center gap-1.5 rounded-full border-2 border-ink-fg/50 px-5 text-sm font-semibold transition hover:bg-ink-fg/10"><ClipboardList size={15} /> Colar lista</button>
             </div>
           </section>
 
           {/* caixinhas */}
           {t.rows.length > 0 && (
             <section>
-              <h2 className="mb-3 font-serif text-xl font-bold">Suas caixinhas</h2>
+              <h2 className="mb-4 font-serif text-2xl font-bold">Suas caixinhas <span className="font-sans text-sm font-normal text-tinta/55">· toque para guardar ou ver o histórico</span></h2>
               <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-4">
                 {t.rows.map((r, i) => (
                   <button key={r.item.id} onClick={() => setOpen(r.item.id)} aria-label={`Abrir ${r.item.name}`}
-                    className={cn(card, 'group flex min-w-0 flex-col p-4 text-left transition hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(12,10,14,0.10)] sm:p-5')}>
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl text-2xl sm:h-14 sm:w-14 sm:text-3xl" style={{ background: TINTS[i % TINTS.length] }}>{itemEmoji(r.item.name)}</span>
+                    className="group flex min-w-0 flex-col rounded-3xl border-2 border-ink bg-quente p-4 text-left shadow-pixel transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-lift sm:p-5">
+                    <span className="grid h-12 w-12 place-items-center rounded-2xl border-2 border-ink text-2xl sm:h-14 sm:w-14 sm:text-3xl" style={{ background: TINTS[i % TINTS.length] }}>{itemEmoji(r.item.name)}</span>
                     <span className="mt-3 line-clamp-2 text-sm font-semibold leading-snug sm:text-base">{r.item.name}</span>
-                    <span className="mt-auto pt-3 font-serif text-xl font-bold tabular-nums sm:text-2xl">{money(r.saved)}</span>
+                    <span className="mt-auto pt-3 font-serif text-xl font-bold tabular-nums text-cereja sm:text-2xl">{money(r.saved)}</span>
                     <span className="text-xs text-tinta/55">de {r0(r.item.price)}</span>
-                    <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-ink/10"><span className="block h-full rounded-full" style={{ width: `${Math.max(r.progress, r.saved > 0 ? 3 : 0)}%`, background: r.ready ? '#376139' : NU }} /></span>
-                    <span className={cn('mt-2 text-[11px] font-semibold', r.ready ? 'text-oliva-600' : 'text-tinta/55')}>{r.ready ? 'pronto para comprar ✓' : r.doneAt ? `pago em ${monthTiny(r.doneAt)}` : 'mais de 10 anos'}</span>
+                    <span className="mt-2 block"><Progress value={Math.max(r.progress, r.saved > 0 ? 3 : 0)} height={8} color={r.ready ? '#376139' : '#0C0A0E'} /></span>
+                    <span className={cn('mt-3 w-fit rounded-full border-2 border-ink px-2 py-0.5 text-[11px] font-semibold', r.ready ? 'bg-salvia' : r.doneAt ? 'bg-lavanda-100' : 'bg-[#F6D6DC] text-cereja')}>{r.ready ? 'pronto para comprar ✓' : r.doneAt ? `pago em ${monthTiny(r.doneAt)}` : 'mais de 10 anos'}</span>
                   </button>
                 ))}
               </div>
