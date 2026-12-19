@@ -9,7 +9,6 @@ import { useWeather, weatherKind } from '@/hooks/useWeather'
 import { daysBetween, fromISODate, today } from '@/utils/date'
 import { money, ratio } from '@/utils/format'
 import { cn } from '@/lib/cn'
-import { useTrousseau } from '@/hooks/useTrousseau'
 
 /** Card padrão do projeto de referência: creme, borda de 2px em tinta e sombra deslocada. */
 export const card = 'min-w-0 rounded-3xl border-2 border-ink bg-quente p-6 shadow-pixel'
@@ -68,8 +67,7 @@ export function DateWeather() {
 /** Sair de casa: quanto já tem no cofre, a parcela do mês e se está no ritmo (a aba de Finanças foi removida). */
 export function VaultCard() {
   const v = useVault()
-  const enx = useTrousseau()
-  const moveDate = enx.moveDate ?? v.targetDate
+  const moveDate = v.targetDate
   const inc = useIncome()
   const need = v.neededPerMonth
   const done = v.remaining <= 0 && v.target > 0
@@ -82,8 +80,8 @@ export function VaultCard() {
         <h2 className="flex items-center gap-2 font-serif text-xl font-bold"><HomeIcon size={20} /> Sair de casa</h2>
         <IconBtn label="Abrir Sair de casa" to="/sair-de-casa"><ArrowRight size={16} /></IconBtn>
       </div>
-      {moveDate && !(done && !enx.totalNeed) && (() => {
-        // contagem regressiva até o dia da mudança: cofre pronto e enxoval comprado
+      {moveDate && !done && (() => {
+        // contagem regressiva até o dia da mudança (data do cofre)
         const days = Math.max(0, daysBetween(today(), moveDate))
         const when = fromISODate(moveDate).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
         return (

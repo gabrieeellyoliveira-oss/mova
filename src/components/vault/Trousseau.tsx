@@ -18,7 +18,6 @@ import { cn } from '@/lib/cn'
 const r0 = (n: number) => money(Math.round(n * 100) / 100).replace(',00', '')
 const monthLong = (k?: string | null) => { if (!k) return '—'; const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) }
 const monthTiny = (k?: string | null) => { if (!k) return '—'; const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }).replace('. de ', '/').replace('.', '') }
-const dateBR = (s?: string) => (s ? new Date(`${s}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—')
 const domainOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } }
 const SUGGESTIONS = ['Kit de panelas', 'Televisão', 'Jogo de cama', 'Toalhas', 'Pratos e talheres', 'Micro-ondas', 'Air fryer', 'Liquidificador', 'Ventilador', 'Cortinas', 'Kit de limpeza']
 
@@ -162,7 +161,6 @@ export function Trousseau() {
   const sims = Array.from(new Set([t.monthly - 200, t.monthly - 100, t.monthly + 100, t.monthly + 200, t.neededToDeadline ?? 0].map((x) => Math.round(x / 50) * 50)))
     .filter((x) => x >= 100 && x <= SAVE_CAP && x !== t.monthly).sort((a, b) => a - b).slice(0, 4)
   const lastDone = t.plan.lastMonth
-  const together = t.vaultParcel + t.monthly
   const splitNow = t.rows.filter((r) => r.suggestNow > 0)
 
   return (
@@ -176,18 +174,13 @@ export function Trousseau() {
           <div className="min-w-0">
             <p className="text-xs uppercase tracking-[0.3em] text-lavanda">enxoval</p>
             <p className="mt-2 font-serif text-2xl leading-snug sm:text-3xl">
-              {!t.rows.length ? <>Crie uma caixinha para cada coisa que você quer levar na mudança 🛍️</>
+              {!t.rows.length ? <>Crie uma caixinha para cada coisa que você quer comprar 🛍️</>
                 : t.totalNeed <= 0 ? <>Tudo guardado! Já dá para comprar o enxoval inteiro 🎉</>
-                : !t.late ? <>Guardando <span className="text-lavanda">{r0(t.monthly)} por mês</span>, você compra tudo até <span className="text-lavanda">{monthLong(lastDone)}</span> — antes da mudança ✓</>
-                : t.plan.allDone ? <>Guardando <span className="text-lavanda">{r0(t.monthly)} por mês</span>, você compra tudo até <span className="text-lavanda">{monthLong(lastDone)}</span> e sai de casa em <span className="text-lavanda">{dateBR(t.moveDate)}</span> 🔑</>
+                : t.plan.allDone ? <>Guardando <span className="text-lavanda">{r0(t.monthly)} por mês</span>, você compra tudo até <span className="text-lavanda">{monthLong(lastDone)}</span> 🛍️</>
                 : <>Guardando <span className="text-lavanda">{r0(t.monthly)} por mês</span>, o enxoval demora mais de 10 anos. Aumente o valor ou tire alguma coisa da lista.</>}
             </p>
             {t.rows.length > 0 && t.totalNeed > 0 && (
-              <p className="mt-2 text-sm text-ink-fg/70">
-                {!t.late && t.deadline ? <>Prazo do cofre: comprar até <b className="text-ink-fg">{dateBR(t.deadline)}</b> ({t.leadDays} dias antes de sair) ✓</>
-                  : t.late && t.vaultDate ? <>O cofre fica pronto em {dateBR(t.vaultDate)}; com o enxoval, a mudança vai para {dateBR(t.moveDate)} (compra tudo e ainda sobram {t.leadDays} dias). {t.neededToDeadline && t.neededToDeadline <= SAVE_CAP ? <>Para manter a data do cofre, guarde <b className="text-lavanda">{r0(t.neededToDeadline)}/mês</b>.</> : null}</>
-                  : null}
-              </p>
+              <p className="mt-2 text-sm text-ink-fg/70">Faltam <b className="text-ink-fg">{r0(t.totalNeed)}</b> de {r0(t.totalPrice)}.</p>
             )}
             {t.rows.length > 0 && t.totalNeed > 0 && (
               <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -207,20 +200,13 @@ export function Trousseau() {
               </div>
             )}
             <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-ink-fg/75">
-              <span>Guardado <b className="text-ink-fg">{r0(t.totalSaved)}</b> de {r0(t.totalPrice)}</span>
-              {t.vaultParcel > 0 && <span className={cn(together > SAVE_CAP && 'text-[#F6D6DC]')}>Cofre {r0(t.vaultParcel)} + enxoval {r0(t.monthly)} = <b>{r0(together)}/mês</b>{together > SAVE_CAP ? ' (passa de R$ 1.000)' : ''}</span>}
+              {t.rows.length > 0 && <span>Já guardado <b className="text-ink-fg">{r0(t.totalSaved)}</b></span>}
               {t.boughtTotal > 0 && <span>Já comprado <b className="text-ink-fg">{r0(t.boughtTotal)}</b></span>}
             </p>
           </div>
           <div className="flex flex-col items-stretch gap-2 lg:items-end">
             <button onClick={() => setForm('new')} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-quente px-5 font-semibold text-ink hover:bg-lavanda"><Plus size={16} strokeWidth={2.6} /> Nova caixinha</button>
             <button onClick={() => setPaste(true)} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border-2 border-ink-fg/50 px-5 text-sm font-semibold hover:bg-ink-fg/10"><ClipboardList size={15} /> Colar lista</button>
-            <label className="text-sm text-ink-fg/70">Comprar até{' '}
-              <select aria-label="Quantos dias antes da mudança" value={t.leadDays} onChange={(e) => vaultSettingsStore.set((p) => ({ ...p, trousseauLeadDays: Number(e.target.value) }))}
-                className="rounded-lg border border-ink-fg/30 bg-ink px-1 py-0.5 text-ink-fg">
-                {[7, 15, 30, 45, 60, 90].map((d) => <option key={d} value={d}>{d} dias</option>)}
-              </select>{' '}antes
-            </label>
           </div>
         </div>
       </section>
