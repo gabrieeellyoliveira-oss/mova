@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, BookOpen, Calendar, Cloud, CloudRain,
-  GraduationCap, Home as HomeIcon, Layers, Sun,
+  ArrowRight, BookOpen, Calendar, Cloud, CloudRain, ExternalLink,
+  GraduationCap, Home as HomeIcon, KeyRound, Layers, ShoppingBag, Sun,
 } from 'lucide-react'
-import { useBooks, useIncome, useSettings, useStudyWeek, useVault } from '@/hooks/useData'
+import { useBooks, useIncome, useMoveNotes, useSettings, useStudyWeek, useVault } from '@/hooks/useData'
+import { itemEmoji, useTrousseau } from '@/hooks/useTrousseau'
 import { useWeather, weatherKind } from '@/hooks/useWeather'
 import { daysBetween, fromISODate, today } from '@/utils/date'
 import { money, ratio } from '@/utils/format'
@@ -119,6 +120,102 @@ export function VaultCard() {
   )
 }
 
+/** Minha próxima casa: a casa favorita da pesquisa (Planejamento), com valor por mês e link do anúncio. */
+export function HouseCard() {
+  const v = useVault()
+  const inc = useIncome()
+  const notes = useMoveNotes().filter((n) => n.kind === 'casa' && n.status !== 'descartado')
+  const fav = notes.filter((n) => n.status === 'favorito')
+  const house = fav.find((n) => Math.abs((n.total ?? n.price ?? 0) - v.rent) < 1) ?? fav[0] ?? notes[0]
+  const r0 = (n: number) => money(Math.round(n)).replace(',00', '')
+  if (!house) return (
+    <div className={cn(card, 'flex flex-col')}>
+      <h2 className="flex items-center gap-2 font-serif text-xl font-bold"><KeyRound size={20} /> Minha próxima casa</h2>
+      <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+        <span className="text-4xl">🏡</span>
+        <p className="text-sm text-tinta/65">Salve a casa que você gostou na pesquisa e marque como ♥ favorita.</p>
+        <Link to="/sair-de-casa?aba=planejamento" className="text-sm font-semibold text-cereja hover:underline">Abrir Planejamento →</Link>
+      </div>
+    </div>
+  )
+  const monthly = house.total ?? house.price ?? 0
+  const place = house.text.split('\n')[0]
+  const need3x = monthly * 3
+  return (
+    <div className={cn(card, 'flex flex-col overflow-hidden p-0')}>
+      {house.photos[0] ? (
+        <img src={house.photos[0]} alt="" className="h-36 w-full border-b-2 border-ink object-cover" />
+      ) : (
+        <div className="relative grid h-36 place-items-center overflow-hidden border-b-2 border-ink bg-lavanda-100">
+          <span className="absolute -left-6 -top-6 h-28 w-28 rounded-full bg-lavanda/60" />
+          <span className="absolute -bottom-10 right-6 h-28 w-28 rounded-full bg-salvia/60" />
+          <span className="relative text-6xl">🏡</span>
+        </div>
+      )}
+      <div className="flex flex-1 flex-col p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-tinta/55">Minha próxima casa {house.status === 'favorito' && '♥'}</p>
+            <h2 className="mt-1 font-serif text-xl font-bold leading-snug">{house.title}</h2>
+            {place && <p className="mt-0.5 truncate text-sm text-tinta/60">{place}</p>}
+          </div>
+          <IconBtn label="Abrir pesquisa de casas" to="/sair-de-casa?aba=planejamento"><ArrowRight size={16} /></IconBtn>
+        </div>
+        <p className="mt-4 font-serif text-3xl font-bold text-cereja">{r0(monthly)}<span className="font-sans text-sm font-normal text-tinta/55">/mês com tudo</span></p>
+        <p className={cn('mt-1 text-xs', inc.total >= need3x ? 'text-oliva-600' : 'text-tinta/60')}>
+          {inc.total >= need3x ? 'sua renda passa na regra de 3x ✓' : `regra de 3x: ${r0(need3x)} · faltam ${r0(need3x - inc.total)} (caução ou seguro-fiança resolvem)`}
+        </p>
+        {house.links[0] && (
+          <a href={house.links[0]} target="_blank" rel="noreferrer" className="mt-auto inline-flex w-fit items-center gap-1.5 pt-4 text-sm font-semibold text-ink hover:underline">
+            Ver anúncio <ExternalLink size={14} />
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** Enxoval: total guardado nas caixinhas e as próximas da fila (no estilo das caixinhas). */
+export function TrousseauCard() {
+  const t = useTrousseau()
+  const r0 = (n: number) => money(Math.round(n)).replace(',00', '')
+  const TINTS = ['#F6E3BE', '#D6E2F8', '#E6D8FA', '#F8D9CC', '#F6D6F2', '#F5D4DD']
+  return (
+    <div className={cn(card, 'flex flex-col')}>
+      <div className="flex items-center justify-between">
+        <h2 className="flex items-center gap-2 font-serif text-xl font-bold"><ShoppingBag size={20} /> Enxoval</h2>
+        <IconBtn label="Abrir enxoval" to="/sair-de-casa?aba=enxoval"><ArrowRight size={16} /></IconBtn>
+      </div>
+      {t.rows.length === 0 && t.bought.length === 0 ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+          <span className="text-4xl">🛍️</span>
+          <p className="text-sm text-tinta/65">Crie caixinhas para o que você quer levar na mudança.</p>
+          <Link to="/sair-de-casa?aba=enxoval" className="text-sm font-semibold text-cereja hover:underline">Criar caixinhas →</Link>
+        </div>
+      ) : (
+        <>
+          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.15em] text-tinta/60">Total nas caixinhas</p>
+          <p className="font-serif text-4xl font-bold">{money(t.totalSaved)}</p>
+          <p className="text-sm text-tinta/60">de {r0(t.totalPrice)}{t.plan.allDone && t.totalNeed > 0 ? ` · tudo comprado até ${new Date(`${t.plan.lastMonth}-15`).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '')}` : ''}</p>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink/10"><div className="h-full rounded-full" style={{ width: `${t.progress}%`, background: '#820AD1' }} /></div>
+          <ul className="mt-5 space-y-3">
+            {t.rows.slice(0, 3).map((r, i) => (
+              <li key={r.item.id} className="flex items-center gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-lg" style={{ background: TINTS[i % TINTS.length] }}>{itemEmoji(r.item.name)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex justify-between gap-2 text-sm"><span className="truncate font-medium">{r.item.name}</span><span className="shrink-0 tabular-nums text-tinta/60">{r0(r.saved)}</span></span>
+                  <span className="mt-1 block h-1 overflow-hidden rounded-full bg-ink/10"><span className="block h-full rounded-full" style={{ width: `${r.progress}%`, background: r.ready ? '#376139' : '#820AD1' }} /></span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {t.rows.length > 3 && <Link to="/sair-de-casa?aba=enxoval" className="mt-auto pt-4 text-sm font-semibold hover:underline">+ {t.rows.length - 3} {t.rows.length - 3 === 1 ? 'caixinha' : 'caixinhas'} →</Link>}
+        </>
+      )}
+    </div>
+  )
+}
+
 /** Em andamento: Estudos e Leitura (Sair de casa tem o card próprio acima). */
 export function InProgress() {
   const study = useStudyWeek()
@@ -130,7 +227,7 @@ export function InProgress() {
   return (
     <section>
       <h2 className="mb-3 flex items-center gap-2 font-serif text-xl font-bold"><Layers size={18} /> Em andamento</h2>
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-4">
         {items.map(({ label, icon: I, value, to }) => (
           <Link key={label} to={to} className="group flex items-center gap-4 rounded-3xl border-2 border-ink bg-quente px-5 py-4 shadow-pixel transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-lift">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lavanda-100"><I size={20} /></span>
