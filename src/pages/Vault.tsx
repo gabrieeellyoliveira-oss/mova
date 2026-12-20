@@ -41,7 +41,7 @@ function VaultFinance() {
       <VaultKpis />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader icon={<ListChecks size={18} />} title="Custos da mudança" subtitle="o saldo cobre os itens na ordem da lista" />
+          <CardHeader icon={<ListChecks size={18} />} title="Custos da mudança" subtitle="quanto custa sair de casa, do contrato até a casa montada" />
           <CostList />
         </Card>
         <Card>

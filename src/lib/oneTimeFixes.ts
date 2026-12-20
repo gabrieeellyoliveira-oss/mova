@@ -53,6 +53,37 @@ const FIXES: { id: string; run: () => string | { title: string; text: string } |
       return { title: 'Suas coisas entraram na casa 🏡', text: 'Guarda-roupa, cama, ventilador, playground do gato, cesto, prateleiras e a mesa de pallet já estão na Montagem.' }
     },
   },
+  {
+    // dez/2026: "adiciona também, nas caixinhas, o fogão usado, tanquinho usado e geladeira usada"
+    // viram caixinhas do Enxoval e saem dos Custos da mudança (para não contar duas vezes); a 1ª recarga de gás fica nos custos
+    id: 'enxoval-usados',
+    run: () => {
+      const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      const boxes = db.trousseau.store.get()
+      let order = boxes.reduce((a, b) => Math.max(a, b.order), -1) + 1
+      ;[['Geladeira usada', 700], ['Fogão usado 4 bocas', 300], ['Tanquinho usado', 250]].forEach(([name, price]) => {
+        const key = norm(String(name)).split(' ')[0]
+        if (!boxes.some((b) => norm(b.name).includes(key))) db.trousseau.add({ name: String(name), price: Number(price), order: order++ })
+      })
+      const costs = db.vaultCosts.store.get()
+      costs.filter((c) => /geladeira|fog[aã]o/i.test(c.name)).forEach((c) => db.vaultCosts.remove(c.id))
+      // as panelas já têm caixinha no Enxoval: a "cozinha básica" fica só com pratos, copos e talheres
+      costs.filter((c) => /cozinha b[aá]sica/i.test(c.name)).forEach((c) => db.vaultCosts.update(c.id, { name: 'Pratos, copos e talheres', amount: Math.min(c.amount, 150) }))
+      if (!costs.some((c) => /g[aá]s/i.test(c.name) && !/fog[aã]o/i.test(c.name))) {
+        db.vaultCosts.add({ name: '1ª recarga de gás (botijão)', amount: 120, order: costs.reduce((a, c) => Math.max(a, c.order), 0) + 1 })
+      }
+      // na Montagem, os mesmos nomes das caixinhas (o painel do móvel mostra a caixinha ligada)
+      const items = db.houseItems.store.get()
+      const ren = (kind: HouseItem['kind'], name: string, extra: Partial<HouseItem> = {}) => {
+        const it = items.find((i) => i.kind === kind && i.status !== 'comprado')
+        if (it) db.houseItems.update(it.id, { name, ...extra })
+      }
+      ren('geladeira', 'Geladeira usada')
+      ren('fogao', 'Fogão usado 4 bocas')
+      ren('maquina', 'Tanquinho usado', { w: 0.5, d: 0.5, h: 0.9 })
+      return { title: 'Caixinhas novas no Enxoval 🛍️', text: 'Geladeira usada, fogão usado e tanquinho usado. Geladeira, fogão e panelas saíram dos Custos da mudança para não contar duas vezes.' }
+    },
+  },
 ]
 
 export function useOneTimeFixes() {
