@@ -186,7 +186,7 @@ export interface TrousseauEntry extends Entity {
 export type HouseItemKind =
   | 'sofa' | 'poltrona' | 'rack' | 'tv' | 'mesa' | 'mesa4' | 'cadeira' | 'banqueta' | 'cama' | 'guardaroupa' | 'criado'
   | 'comoda' | 'escrivaninha' | 'estante' | 'geladeira' | 'fogao' | 'microondas' | 'maquina' | 'aereo' | 'tapete'
-  | 'luminaria' | 'planta' | 'ventilador' | 'espelho' | 'outro'
+  | 'luminaria' | 'planta' | 'ventilador' | 'espelho' | 'gato' | 'cesto' | 'prateleira' | 'outro'
 
 /** Um móvel/objeto na Montagem: posição em metros na planta (x da esquerda para a direita, z da rua para os fundos). */
 export interface HouseItem extends Entity {

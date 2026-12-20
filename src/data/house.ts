@@ -72,7 +72,7 @@ export const KINDS: Record<HouseItemKind, KindDef> = {
   criado: { label: 'Criado-mudo', emoji: '🪴', w: 0.45, d: 0.4, h: 0.55, color: '#C89B6D', match: /criado|cabeceira/i },
   comoda: { label: 'Cômoda', emoji: '🗄️', w: 0.9, d: 0.45, h: 0.9, color: '#EDE3D2', match: /c[oô]moda|sapateira/i },
   escrivaninha: { label: 'Escrivaninha', emoji: '💻', w: 1.0, d: 0.5, h: 0.75, color: '#EDE3D2', match: /escrivaninha|mesa.*(computador|escrit)/i },
-  estante: { label: 'Estante', emoji: '📚', w: 0.8, d: 0.3, h: 1.8, color: '#C89B6D', match: /estante|nicho|prateleira/i },
+  estante: { label: 'Estante', emoji: '📚', w: 0.8, d: 0.3, h: 1.8, color: '#C89B6D', match: /estante/i },
   geladeira: { label: 'Geladeira', emoji: '🧊', w: 0.7, d: 0.7, h: 1.75, color: '#F4F4F2', match: /geladeira|refrigerador/i },
   fogao: { label: 'Fogão', emoji: '🔥', w: 0.55, d: 0.6, h: 0.85, color: '#F4F4F2', match: /fog[aã]o|cooktop/i },
   microondas: { label: 'Micro-ondas', emoji: '📦', w: 0.5, d: 0.38, h: 0.3, y: 1.05, color: '#F4F4F2', match: /micro.?ondas|air ?fryer|fritadeira/i },
@@ -83,13 +83,16 @@ export const KINDS: Record<HouseItemKind, KindDef> = {
   planta: { label: 'Planta', emoji: '🪴', w: 0.4, d: 0.4, h: 0.8, color: '#6E9E5A', match: /planta|vaso/i },
   ventilador: { label: 'Ventilador', emoji: '🌀', w: 0.4, d: 0.35, h: 1.2, color: '#F4F4F2', match: /ventilador/i },
   espelho: { label: 'Espelho', emoji: '🪞', w: 0.6, d: 0.04, h: 1.6, color: '#C89B6D', match: /espelho/i },
+  gato: { label: 'Playground de gato', emoji: '🐈', w: 1.6, d: 0.3, h: 1.5, y: 0.7, color: '#C99A66', match: /gato|\bpet\b|playground/i },
+  cesto: { label: 'Cesto de roupa', emoji: '🧺', w: 0.42, d: 0.42, h: 0.6, color: '#D9C3A0', match: /cesto|roupa suja/i },
+  prateleira: { label: 'Prateleiras', emoji: '📚', w: 0.6, d: 0.2, h: 0.55, y: 1.15, color: '#C99A66', match: /prateleira|nicho/i },
   outro: { label: 'Outro', emoji: '📦', w: 0.6, d: 0.6, h: 0.6, color: '#C3AEEC', match: /$^/ },
 }
 
 /** Tipo provável pelo nome (ou link) do produto. */
 export function guessKind(text: string): HouseItemKind {
   const t = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  const order: HouseItemKind[] = ['mesa4', 'banqueta', 'poltrona', 'sofa', 'rack', 'tv', 'guardaroupa', 'criado', 'cama', 'geladeira', 'fogao', 'microondas', 'maquina', 'aereo', 'escrivaninha', 'comoda', 'estante', 'tapete', 'luminaria', 'ventilador', 'espelho', 'planta', 'cadeira', 'mesa']
+  const order: HouseItemKind[] = ['gato', 'cesto', 'mesa4', 'banqueta', 'poltrona', 'sofa', 'rack', 'tv', 'guardaroupa', 'criado', 'cama', 'geladeira', 'fogao', 'microondas', 'maquina', 'aereo', 'escrivaninha', 'comoda', 'prateleira', 'estante', 'tapete', 'luminaria', 'ventilador', 'espelho', 'planta', 'cadeira', 'mesa']
   return order.find((k) => KINDS[k].match.test(t) || KINDS[k].match.test(text)) ?? 'outro'
 }
 

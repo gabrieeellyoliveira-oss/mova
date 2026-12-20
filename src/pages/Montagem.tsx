@@ -48,7 +48,7 @@ export default function Montagem() {
         <div className="min-w-0">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-lavanda">Montagem</p>
           <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight sm:text-4xl">Meu apê em 3D</h1>
-          <p className="mt-2 max-w-xl text-sm text-ink-fg/75">Apê da Aldeota · 45 m². Os móveis transparentes são o plano; quando você compra, eles ficam de verdade. Arraste para mudar de lugar.</p>
+          <p className="mt-2 max-w-xl text-sm text-ink-fg/75">Apê da Aldeota · 45 m². Os móveis com contorno tracejado ainda são o plano; quando você compra, o contorno some. Arraste para mudar de lugar.</p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-4">
           <div>
@@ -61,7 +61,7 @@ export default function Montagem() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
-          <div className="relative h-[440px] overflow-hidden rounded-[1.6rem] border-2 border-ink bg-creme shadow-pixel sm:h-[600px]">
+          <div className="relative h-[440px] overflow-hidden rounded-[1.6rem] border-2 border-ink bg-[#E4EEF5] shadow-pixel sm:h-[600px]">
             <Suspense fallback={<div className="grid h-full place-items-center text-sm text-tinta/60">Montando o apê…</div>}>
               <HouseScene key={viewKey} items={items} selectedId={selId} onSelect={setSelId} onMove={onMove} lowWalls={lowWalls} showPlanned={showPlanned} view={view} />
             </Suspense>
@@ -214,7 +214,7 @@ function AddItem({ open, onClose, onAdded }: { open: boolean; onClose: () => voi
           <Field label="Cômodo"><Select value={room} onChange={(e) => setRoom(e.target.value)}>{ROOMS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select></Field>
           <Field label="Preço (R$)"><Input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" placeholder="0,00" /></Field>
         </div>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={bought} onChange={(e) => setBought(e.target.checked)} className="h-4 w-4 accent-[#376139]" /> Já comprei (aparece sólido)</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={bought} onChange={(e) => setBought(e.target.checked)} className="h-4 w-4 accent-[#376139]" /> Já comprei</label>
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>Cancelar</Button>
           <Button onClick={save} disabled={!name.trim() && kind === 'outro'}>Colocar na casa</Button>
