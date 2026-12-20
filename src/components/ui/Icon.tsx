@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import {
   BookOpen, Briefcase, Building2, CalendarDays, CalendarRange, CheckSquare, Coffee, Coins, Droplet, Dumbbell, GraduationCap,
-  Heart, Home, Hourglass, Lock, Map, MapPin, Moon, NotebookPen, PiggyBank, Plus, Settings, Sparkles, Sprout, Star, Sun, Target,
+  Heart, Home, Hourglass, Lock, Map, MapPin, Moon, NotebookPen, PiggyBank, Plus, Settings, Sofa, Sparkles, Sprout, Star, Sun, Target,
   Trophy, User, Wallet, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/cn'
@@ -12,7 +12,7 @@ const ICONS = {
   piggy: PiggyBank, laptop: GraduationCap, cherry: Sparkles, cherries: Sparkles, heart: Heart, book: BookOpen, map: Map, pin: MapPin,
   note: NotebookPen, trophy: Trophy, gear: Settings, hourglass: Hourglass, dumbbell: Dumbbell, drop: Droplet, moon: Moon,
   star: Star, lock: Lock, check: CheckSquare, cup: Coffee, tree: Sprout, sparkle: Sparkles, user: User, plus: Plus, city: Building2,
-  money: Coins,
+  money: Coins, sofa: Sofa,
 } satisfies Record<string, LucideIcon>
 
 export type IconName = keyof typeof ICONS

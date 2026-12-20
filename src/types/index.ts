@@ -182,6 +182,32 @@ export interface TrousseauEntry extends Entity {
   type: 'deposito' | 'retirada'
 }
 
+/* ---------- Montagem (apê em 3D) ---------- */
+export type HouseItemKind =
+  | 'sofa' | 'poltrona' | 'rack' | 'tv' | 'mesa' | 'mesa4' | 'cadeira' | 'banqueta' | 'cama' | 'guardaroupa' | 'criado'
+  | 'comoda' | 'escrivaninha' | 'estante' | 'geladeira' | 'fogao' | 'microondas' | 'maquina' | 'aereo' | 'tapete'
+  | 'luminaria' | 'planta' | 'ventilador' | 'espelho' | 'outro'
+
+/** Um móvel/objeto na Montagem: posição em metros na planta (x da esquerda para a direita, z da rua para os fundos). */
+export interface HouseItem extends Entity {
+  name: string
+  kind: HouseItemKind
+  x: number
+  z: number
+  /** Giro em graus (0 = frente virada para os fundos/entrada) */
+  rot: number
+  color: string
+  /** Altura do chão (ex.: TV em cima do rack) */
+  y?: number
+  /** Medidas próprias em metros (largura, profundidade, altura); sem isso, usa as do tipo */
+  w?: number
+  d?: number
+  h?: number
+  link?: string
+  price?: number
+  status: 'planejado' | 'comprado'
+}
+
 export interface VaultSettings {
   /** Ajustes que o Claude aplicou uma vez a pedido da Gabi (ids), para não repetir em outro aparelho */
   applied?: string[]

@@ -5,6 +5,7 @@ import Vault from '@/pages/Vault'
 import Studies from '@/pages/Studies'
 import Reading from '@/pages/Reading'
 import Profile from '@/pages/Profile'
+import Montagem from '@/pages/Montagem'
 import Login from '@/pages/Login'
 import { useSession } from '@/lib/auth'
 import { BootScreen } from '@/components/auth/BootScreen'
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="diario" element={<Navigate to="/" replace />} />
           <Route path="conquistas" element={<Navigate to="/" replace />} />
           <Route path="notas" element={<Navigate to="/" replace />} />
+          <Route path="montagem" element={<Montagem />} />
           <Route path="perfil" element={<Profile />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

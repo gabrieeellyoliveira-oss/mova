@@ -10,7 +10,7 @@ const items: ({ label: string; path: string; sprite: IconName } | null)[] = [
   { label: 'Estudos', path: '/estudos', sprite: 'laptop' },
   null,
   { label: 'Financeiro', path: '/financeiro', sprite: 'coins' },
-  { label: 'Perfil', path: '/perfil', sprite: 'user' },
+  { label: 'Montagem', path: '/montagem', sprite: 'sofa' },
 ]
 
 export const QUICK_ACTIONS: { kind: FormKind; label: string; icon: typeof Plus; color: string }[] = [

@@ -43,6 +43,7 @@ export const NAV_ITEMS: { label: string; path: string; sprite: IconName }[] = [
   { label: 'Financeiro', path: '/financeiro', sprite: 'coins' },
   { label: 'Estudos', path: '/estudos', sprite: 'laptop' },
   { label: 'Leitura', path: '/leitura', sprite: 'book' },
+  { label: 'Montagem', path: '/montagem', sprite: 'sofa' },
   { label: 'Configurações', path: '/perfil', sprite: 'gear' },
 ]
 

@@ -2,9 +2,10 @@ import type {
   Book, CalendarEvent, Course, FinancialGoal, FocusSession, Goal, Habit,
   Experience, Note, Place, Settings, Task, Transaction, VaultCost, VaultEntry, VaultSettings, WeeklyPriority,
   WorkEntry, WorkGoal, WorkSettings, WorkProject, CustomAchievement, Integrations, GoogleCalendarCache, LinkedInData,
-  Workout, BodyCheckin, JournalEntry, JournalFolder, MoveNote, TrousseauItem, TrousseauEntry, MonthlyBill, Degree, Assignment, Discipline,
+  Workout, BodyCheckin, JournalEntry, JournalFolder, MoveNote, HouseItem, TrousseauItem, TrousseauEntry, MonthlyBill, Degree, Assignment, Discipline,
 } from '@/types'
 import * as seed from '@/data/seed'
+import { seedHouseItems } from '@/data/house'
 import { createCollection } from './collections'
 import { createPersistedStore } from './createStore'
 
@@ -35,6 +36,7 @@ export const db = {
   moveNotes: createCollection<MoveNote>('moveNotes', () => []),
   trousseau: createCollection<TrousseauItem>('trousseau', () => []),
   trousseauEntries: createCollection<TrousseauEntry>('trousseauEntries', () => []),
+  houseItems: createCollection<HouseItem>('houseItems', seedHouseItems),
   monthlyBills: createCollection<MonthlyBill>('monthlyBills', () => []),
   degrees: createCollection<Degree>('degrees', seed.seedDegrees),
   assignments: createCollection<Assignment>('assignments', seed.seedAssignments),
