@@ -84,6 +84,33 @@ const FIXES: { id: string; run: () => string | { title: string; text: string } |
       return { title: 'Caixinhas novas no Enxoval 🛍️', text: 'Geladeira usada, fogão usado e tanquinho usado. Geladeira, fogão e panelas saíram dos Custos da mudança para não contar duas vezes.' }
     },
   },
+  {
+    // dez/2026: "adiciona esses livros e essas capas à leitura, baixei eles agora" — 9 livros na estante como "quero ler",
+    // com as capas tiradas dos próprios arquivos (public/livros) e páginas estimadas pelo tamanho do texto
+    id: 'leitura-9-livros',
+    run: () => {
+      const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+      const have = new Set(db.books.store.get().map((b) => norm(b.title)))
+      const list: [string, string, string, number, string][] = [
+        ['Intenso', 'Nathalia Santos', 'intenso', 710, '#0C0A0E'],
+        ['Paixão por Contrato', 'Georgia P. S.', 'paixao-por-contrato', 310, '#702335'],
+        ['O Algoritmo da Atração', 'Pauline G.', 'o-algoritmo-da-atracao', 240, '#C3AEEC'],
+        ['Handsome Devil', 'Jaine Diamond', 'handsome-devil', 650, '#0C0A0E'],
+        ['A Bruxa', 'Freida McFadden', 'a-bruxa', 340, '#376139'],
+        ['Ansiedade por alto desempenho', 'Mary E. Anderson', 'ansiedade-por-alto-desempenho', 320, '#C3AEEC'],
+        ['Abraça o medo e segue em frente', 'Susan Jeffers', 'abraca-o-medo', 210, '#A8CA96'],
+        ['Sua opinião foi ignorada com sucesso', 'Tobias Beck', 'sua-opiniao-foi-ignorada', 120, '#C3AEEC'],
+        ['Pipeline de Liderança', 'Ram Charan, Stephen Drotter e James Noel', 'pipeline-de-lideranca', 300, '#0C0A0E'],
+      ]
+      let n = 0
+      list.forEach(([title, author, file, pages, coverColor]) => {
+        if (have.has(norm(title))) return
+        db.books.add({ title, author, cover: `/livros/${file}.webp`, coverColor, pages, currentPage: 0, status: 'quero', favorite: false, quotes: [] })
+        n++
+      })
+      return n ? { title: `${n} livros novos na sua estante 📚`, text: 'Estão em "Quero ler", com as capas. As páginas são uma estimativa: ajuste quando começar.' } : null
+    },
+  },
 ]
 
 export function useOneTimeFixes() {
